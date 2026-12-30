@@ -1,0 +1,132 @@
+{
+  "zh-CN": {
+    "processes.section.windows": "系统进程",
+    "processes.type.windows": "系统进程",
+    "settings.theme.system": "跟随系统",
+    "performance.memory.committedPageFile": "交换空间 {value}",
+    "performance.memory.commitLimitSplit": "物理内存 {memory} 加交换空间 {file}",
+    "common.languageSystem": "跟随系统",
+    "settings.startup.autostart.title": "登录时启动",
+    "settings.about.tagline": "快速、现代、信息丰富的任务管理器。非官方的 Linux 社区版。",
+    "performance.memory.committedDescription": "Linux 已向进程和系统自身承诺提供的内存。它可以超过实际内存，因为其中很大一部分不会被用到。",
+    "performance.memory.pageFileUsage": "交换空间：使用中 {used}（峰值 {peak}），共 {size}",
+    "performance.memory.pageFileDescription": "交换空间位于磁盘或压缩内存中，用来存放很少使用的页面"
+  },
+  "zh-TW": {
+    "processes.section.windows": "系統處理程序",
+    "processes.type.windows": "系統處理程序",
+    "settings.theme.system": "跟隨系統",
+    "performance.memory.committedPageFile": "交換空間 {value}",
+    "performance.memory.commitLimitSplit": "實體記憶體 {memory} 加交換空間 {file}",
+    "common.languageSystem": "跟隨系統"
+  },
+  "en-US": {
+    "processes.section.windows": "System processes",
+    "processes.type.windows": "System process",
+    "settings.theme.system": "Same as system",
+    "performance.memory.committedPageFile": "Swap {value}",
+    "performance.memory.commitLimitSplit": "Physical memory {memory} plus swap {file}",
+    "common.languageSystem": "Same as system",
+    "settings.startup.autostart.title": "Start when signing in",
+    "settings.about.tagline": "A fast, modern, information-rich task manager. Unofficial community version for Linux.",
+    "performance.memory.committedDescription": "Memory Linux has promised to processes and to itself. It can be more than there is: Linux counts on much of it never being used.",
+    "performance.memory.pageFileUsage": "Swap {used} in use (peak {peak}), {size} available",
+    "performance.memory.pageFileDescription": "Swap is room on a disk, or compressed in memory, for pages that are rarely used"
+  },
+  "es-ES": {
+    "processes.section.windows": "Procesos del sistema",
+    "processes.type.windows": "Proceso del sistema",
+    "settings.theme.system": "Igual que el sistema",
+    "performance.memory.committedPageFile": "Intercambio {value}",
+    "performance.memory.commitLimitSplit": "Memoria física {memory} más intercambio {file}",
+    "common.languageSystem": "Igual que el sistema"
+  },
+  "de-DE": {
+    "processes.section.windows": "Systemprozesse",
+    "processes.type.windows": "Systemprozess",
+    "settings.theme.system": "Wie im System",
+    "performance.memory.committedPageFile": "Swap {value}",
+    "performance.memory.commitLimitSplit": "Physischer Speicher {memory} plus Swap {file}",
+    "common.languageSystem": "Wie im System"
+  },
+  "ja-JP": {
+    "processes.section.windows": "システム プロセス",
+    "processes.type.windows": "システム プロセス",
+    "settings.theme.system": "システムに合わせる",
+    "performance.memory.committedPageFile": "スワップ {value}",
+    "performance.memory.commitLimitSplit": "物理メモリ {memory} とスワップ {file}",
+    "common.languageSystem": "システムに合わせる"
+  },
+  "ko-KR": {
+    "processes.section.windows": "시스템 프로세스",
+    "processes.type.windows": "시스템 프로세스",
+    "settings.theme.system": "시스템 설정과 같게",
+    "performance.memory.committedPageFile": "스왑 {value}",
+    "performance.memory.commitLimitSplit": "실제 메모리 {memory} + 스왑 {file}",
+    "common.languageSystem": "시스템 설정과 같게"
+  },
+  "fr-FR": {
+    "processes.section.windows": "Processus système",
+    "processes.type.windows": "Processus système",
+    "settings.theme.system": "Comme le système",
+    "performance.memory.committedPageFile": "Swap {value}",
+    "performance.memory.commitLimitSplit": "Mémoire physique {memory} plus swap {file}",
+    "common.languageSystem": "Comme le système"
+  },
+  "ru-RU": {
+    "processes.section.windows": "Системные процессы",
+    "processes.type.windows": "Системный процесс",
+    "settings.theme.system": "Как в системе",
+    "performance.memory.committedPageFile": "Подкачка {value}",
+    "performance.memory.commitLimitSplit": "Физическая память {memory} и подкачка {file}",
+    "common.languageSystem": "Как в системе"
+  },
+  "tr-TR": {
+    "processes.section.windows": "Sistem işlemleri",
+    "processes.type.windows": "Sistem işlemi",
+    "settings.theme.system": "Sistemle aynı",
+    "performance.memory.committedPageFile": "Takas {value}",
+    "performance.memory.commitLimitSplit": "Fiziksel bellek {memory} artı takas {file}",
+    "common.languageSystem": "Sistemle aynı"
+  },
+  "pt-BR": {
+    "processes.section.windows": "Processos do sistema",
+    "processes.type.windows": "Processo do sistema",
+    "settings.theme.system": "Igual ao sistema",
+    "performance.memory.committedPageFile": "Swap {value}",
+    "performance.memory.commitLimitSplit": "Memória física {memory} mais swap {file}",
+    "common.languageSystem": "Igual ao sistema"
+  },
+  "it-IT": {
+    "processes.section.windows": "Processi di sistema",
+    "processes.type.windows": "Processo di sistema",
+    "settings.theme.system": "Come il sistema",
+    "performance.memory.committedPageFile": "Swap {value}",
+    "performance.memory.commitLimitSplit": "Memoria fisica {memory} più swap {file}",
+    "common.languageSystem": "Come il sistema"
+  },
+  "he-IL": {
+    "processes.section.windows": "תהליכי מערכת",
+    "processes.type.windows": "תהליך מערכת",
+    "settings.theme.system": "כמו במערכת",
+    "performance.memory.committedPageFile": "החלפה {value}",
+    "performance.memory.commitLimitSplit": "זיכרון פיזי {memory} ועוד החלפה {file}",
+    "common.languageSystem": "כמו במערכת"
+  },
+  "uk-UA": {
+    "processes.section.windows": "Системні процеси",
+    "processes.type.windows": "Системний процес",
+    "settings.theme.system": "Як у системі",
+    "performance.memory.committedPageFile": "Підкачка {value}",
+    "performance.memory.commitLimitSplit": "Фізична пам’ять {memory} і підкачка {file}",
+    "common.languageSystem": "Як у системі"
+  },
+  "ar-SA": {
+    "processes.section.windows": "عمليات النظام",
+    "processes.type.windows": "عملية نظام",
+    "settings.theme.system": "مثل النظام",
+    "performance.memory.committedPageFile": "التبديل {value}",
+    "performance.memory.commitLimitSplit": "الذاكرة الفعلية {memory} والتبديل {file}",
+    "common.languageSystem": "مثل النظام"
+  }
+}

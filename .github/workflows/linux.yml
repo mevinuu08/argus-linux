@@ -6,6 +6,11 @@ on:
   push:
     branches: [linux, "linux-*"]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Full release build of the packages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,3 +78,89 @@ jobs:
           rustup toolchain install "$(cat .rust-version)" --profile minimal --component clippy --no-self-update
           rustup default "$(cat .rust-version)"
           cargo clippy --locked --message-format short -p argus
+
+  # One build for the .deb and the AppImage, on the oldest Ubuntu it is to run
+  # on. `quick` leaves out what makes a release build slow.
+  package:
+    name: Packages (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            tool: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+            runtime: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            tool: f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
+            runtime: 00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      PROFILE: ${{ (inputs.release || startsWith(github.ref, 'refs/tags/')) && 'release' || 'quick' }}
+      ARGUS_LINUX_REVISION: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config clang lld patchelf dpkg-dev \
+            libfontconfig1-dev libfreetype-dev libwayland-dev libxkbcommon-dev \
+            libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libvulkan-dev libdbus-1-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-package-${{ matrix.arch }}
+          cache-on-failure: true
+      - name: Build
+        run: |
+          rustup toolchain install "$(cat .rust-version)" --profile minimal --no-self-update
+          rustup default "$(cat .rust-version)"
+          cargo build --locked --profile "$PROFILE" -p argus --bin argus
+      - name: Packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          base=https://github.com/AppImage
+          curl -fsSLo appimagetool "$base/appimagetool/releases/download/1.9.1/appimagetool-${{ matrix.arch }}.AppImage"
+          curl -fsSLo runtime "$base/type2-runtime/releases/download/20251108/runtime-${{ matrix.arch }}"
+          printf '%s  %s\n' ${{ matrix.tool }} appimagetool ${{ matrix.runtime }} runtime | sha256sum -c
+          chmod +x appimagetool
+          cd "$GITHUB_WORKSPACE"
+          strip -o "$RUNNER_TEMP/argus" "target/$PROFILE/argus"
+          PATH="$RUNNER_TEMP/tools:$PATH" APPIMAGE_EXTRACT_AND_RUN=1 \
+            ARGUS_APPIMAGE_RUNTIME="$RUNNER_TEMP/tools/runtime" \
+            packaging/linux/package.sh "$RUNNER_TEMP/argus" dist
+          (cd dist && sha256sum -- * > "SHA256SUMS-${{ matrix.arch }}.txt")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: argus-linux-${{ matrix.arch }}
+          path: dist/
+          compression-level: 0
+          retention-days: 7
+
+  # What the packages promise: they install on a clean system and start.
+  install:
+    name: Install (${{ matrix.arch }}, Ubuntu ${{ matrix.ubuntu }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        ubuntu: ["24.04", "26.04"]
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: argus-linux-${{ matrix.arch }}
+          path: dist
+      - name: Install and start
+        run: |
+          docker run --rm --init -v "$PWD:/src:ro" "ubuntu:${{ matrix.ubuntu }}" \
+            bash /src/packaging/linux/try-install.sh /src/dist

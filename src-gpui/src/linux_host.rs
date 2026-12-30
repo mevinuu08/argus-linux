@@ -252,80 +252,87 @@ pub(crate) mod portable_cleanup {
         None
     }
     pub fn run(_app: &Host, _delete_data: bool) -> Result<PortableCleanupReport, Guided> {
-        Err(Guided::from(argus_core::tr!("common.unsupported")))
+        Err(Guided::from(argus_core::tr!(
+            "common.sensorGap.unsupported"
+        )))
     }
     pub fn reveal_and_quit(_app: &Host) -> Result<(), String> {
-        Err(argus_core::tr!("common.unsupported"))
+        Err(argus_core::tr!("common.sensorGap.unsupported"))
     }
     pub fn open_windows_apps_settings() -> Result<(), String> {
-        Err(argus_core::tr!("common.unsupported"))
+        Err(argus_core::tr!("common.sensorGap.unsupported"))
     }
     pub fn format_leftover_paths(paths: &[String]) -> String {
         paths.join("\n")
     }
 }
 
+/// Starting with the session: an entry in the user's autostart folder.
 pub(crate) mod autostart {
-    use std::fs;
-    use std::path::{Path, PathBuf};
-
     use crate::native_runtime::Host;
+    use std::{
+        fs, io,
+        path::{Path, PathBuf},
+    };
 
-    fn autostart_dir() -> Option<PathBuf> {
-        if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME")
-            && !xdg.is_empty()
-        {
-            return Some(PathBuf::from(xdg).join("autostart"));
+    const FILE: &str = "dev.argus.taskmanager.desktop";
+
+    fn entry() -> Option<PathBuf> {
+        let config = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|dir| dir.is_absolute())
+            .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".config")))?;
+        Some(config.join("autostart").join(FILE))
+    }
+
+    /// The file a start is made from: the AppImage rather than the program
+    /// inside it, whose place is gone once it ends.
+    fn program() -> Result<PathBuf, String> {
+        match std::env::var_os("APPIMAGE").map(PathBuf::from) {
+            Some(image) if image.is_absolute() && image.is_file() => Ok(image),
+            _ => std::env::current_exe().map_err(|e| argus_core::os_message::io_error(&e)),
         }
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("autostart"))
     }
 
-    fn desktop_path(name: &str) -> Option<PathBuf> {
-        let safe = name.to_ascii_lowercase().replace(' ', "-");
-        autostart_dir().map(|d| d.join(format!("{safe}.desktop")))
-    }
-
-    fn write_desktop_entry(name: &str, exe: &Path) -> Result<(), String> {
-        let path = desktop_path(name).ok_or_else(|| "HOME is not set".to_owned())?;
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        }
-        let exec = exe.to_string_lossy();
-        let content = format!(
-            "[Desktop Entry]\nType=Application\nName={name}\nExec=\"{exec}\"\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n"
-        );
-        fs::write(&path, content).map_err(|e| e.to_string())
-    }
-
-    pub fn enabled(name: &str) -> bool {
-        let Some(path) = desktop_path(name) else {
-            return false;
-        };
-        let Ok(text) = fs::read_to_string(&path) else {
-            return false;
-        };
-        let mut hidden = false;
-        let mut gnome_enabled = true;
-        for line in text.lines() {
-            if let Some((k, v)) = line.trim().split_once('=') {
-                if k.trim() == "Hidden" {
-                    hidden = v.trim().eq_ignore_ascii_case("true");
-                } else if k.trim() == "X-GNOME-Autostart-enabled" {
-                    gnome_enabled = v.trim().eq_ignore_ascii_case("true");
-                }
+    /// `path` as one quoted argument of an `Exec` line, whose value is itself
+    /// a string with escapes; none for a path no entry can hold.
+    fn quoted(path: &Path) -> Option<String> {
+        let mut text = String::from("\"");
+        for c in path.to_str()?.chars() {
+            match c {
+                '"' | '`' | '$' => text.extend(["\\\\", &c.to_string()]),
+                '\\' => text.push_str("\\\\\\\\"),
+                '%' => text.push_str("%%"),
+                c if c.is_control() => return None,
+                c => text.push(c),
             }
         }
-        !hidden && gnome_enabled
+        text.push('"');
+        Some(text)
     }
 
-    pub fn disable(name: &str) -> Result<(), String> {
-        let Some(path) = desktop_path(name) else {
-            return Ok(());
+    fn on(text: &str) -> bool {
+        let value = |key: &str| {
+            text.lines()
+                .filter_map(|line| line.split_once('='))
+                .find(|(name, _)| name.trim() == key)
+                .map(|(_, value)| value.trim().eq_ignore_ascii_case("true"))
         };
-        match fs::remove_file(&path) {
-            Ok(()) => Ok(()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(e.to_string()),
+        value("Hidden") != Some(true) && value("X-GNOME-Autostart-enabled") != Some(false)
+    }
+
+    pub fn enabled(_name: &str) -> bool {
+        entry()
+            .and_then(|path| fs::read_to_string(path).ok())
+            .is_some_and(|text| on(&text))
+    }
+
+    pub fn disable(_name: &str) -> Result<(), String> {
+        match entry().map(fs::remove_file) {
+            Some(Err(e)) if e.kind() != io::ErrorKind::NotFound => {
+                Err(argus_core::os_message::io_error(&e))
+            }
+            _ => Ok(()),
         }
     }
 
@@ -333,26 +340,52 @@ pub(crate) mod autostart {
         false
     }
 
-    pub fn enable_admin(_app: &Host, path: &Path) -> Result<(), String> {
-        write_desktop_entry("argus", path)
+    pub fn enable_current(name: &str) -> Result<(), String> {
+        let failed = |e: io::Error| argus_core::os_message::io_error(&e);
+        let missing = || failed(io::ErrorKind::NotFound.into());
+        let path = entry().ok_or_else(missing)?;
+        let program = quoted(&program()?).ok_or_else(missing)?;
+        let folder = path.parent().ok_or_else(missing)?;
+        fs::create_dir_all(folder).map_err(failed)?;
+        fs::write(
+            &path,
+            format!(
+                "[Desktop Entry]\nType=Application\nName={name}\nExec={program}\n\
+                 Icon=dev.argus.taskmanager\nX-GNOME-Autostart-enabled=true\n"
+            ),
+        )
+        .map_err(failed)
     }
 
     pub fn enable_installed(name: &str) -> Result<(), String> {
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        write_desktop_entry(name, &exe)
+        enable_current(name)
     }
-
-    pub fn enable_current(name: &str) -> Result<(), String> {
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        write_desktop_entry(name, &exe)
+    pub fn enable_admin(_app: &Host, _path: &Path) -> Result<(), String> {
+        enable_current("Argus")
     }
-
-    pub fn installed(name: &str) -> Option<std::path::PathBuf> {
-        let path = desktop_path(name)?;
-        path.exists().then_some(path)
+    pub fn installed(_name: &str) -> Option<PathBuf> {
+        None
     }
-
     pub fn follow_admin(_app: &Host, _old_source: Option<&Path>) {}
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn a_path_stays_one_argument() {
+            assert_eq!(quoted(Path::new("/opt/a b/x")).unwrap(), "\"/opt/a b/x\"");
+            assert_eq!(quoted(Path::new("/a$b%c")).unwrap(), "\"/a\\\\$b%%c\"");
+            assert_eq!(quoted(Path::new("/a\nb")), None);
+        }
+
+        #[test]
+        fn an_entry_turned_off_by_the_desktop_counts_as_off() {
+            assert!(on("[Desktop Entry]\nExec=argus\n"));
+            assert!(!on("Hidden=true\n"));
+            assert!(!on("X-GNOME-Autostart-enabled=false\n"));
+        }
+    }
 }
 
 pub(crate) mod packaging {

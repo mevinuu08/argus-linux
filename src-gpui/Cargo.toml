@@ -63,11 +63,6 @@ windows-core = "0.101"
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
-[target.'cfg(target_os = "linux")'.dependencies]
-notify-rust = "4"
-x11rb = { version = "0.13", default-features = false }
-zbus = "5"
-
 [dev-dependencies]
 argus-fuzz = { path = "../crates/argus-fuzz" }
 argus-update-signature = { path = "../crates/argus-update-signature", features = ["sign"] }

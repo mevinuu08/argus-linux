@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Argus
+GenericName=Task Manager
+GenericName[zh_CN]=任务管理器
+Comment=See and end running programs, and watch the computer's load
+Comment[zh_CN]=查看和结束正在运行的程序，并观察电脑的负载
+Exec=argus
+Icon=dev.argus.taskmanager
+Terminal=false
+Categories=System;Monitor;
+Keywords=task manager;process;monitor;cpu;gpu;memory;services;startup;任务管理器;
+StartupWMClass=dev.argus.taskmanager
+StartupNotify=true

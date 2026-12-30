@@ -192,7 +192,31 @@ impl Locale {
 
     #[cfg(not(windows))]
     pub fn system() -> Locale {
-        Self::EnUs
+        let value = |name| std::env::var(name).ok().filter(|value| !value.is_empty());
+        // The order gettext reads them in.
+        let messages = ["LC_ALL", "LC_MESSAGES", "LANG"]
+            .into_iter()
+            .find_map(value);
+        Self::from_environment(value("LANGUAGE").as_deref(), messages.as_deref())
+    }
+
+    /// The first language there is a catalog for, of the user's list and then
+    /// of the locale. A `C` locale asks for untranslated text.
+    #[cfg(not(windows))]
+    fn from_environment(list: Option<&str>, messages: Option<&str>) -> Locale {
+        let name = |tag: &str| tag.split(['.', '@']).next().unwrap_or_default().to_owned();
+        let Some(messages) = messages.map(name) else {
+            return Self::EnUs;
+        };
+        if matches!(messages.as_str(), "C" | "POSIX") {
+            return Self::EnUs;
+        }
+        list.into_iter()
+            .flat_map(|list| list.split(':'))
+            .map(name)
+            .chain([messages.clone()])
+            .find_map(|tag| Self::from_tag(&tag))
+            .unwrap_or(Self::EnUs)
     }
 
     fn catalog(self) -> &'static Entries {
@@ -580,6 +604,18 @@ macro_rules! tr {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(windows))]
+    #[test]
+    fn the_environment_names_the_language() {
+        let of = Locale::from_environment;
+        assert_eq!(of(None, None), Locale::EnUs);
+        assert_eq!(of(None, Some("de_AT.UTF-8")), Locale::DeDe);
+        assert_eq!(of(None, Some("zh_TW.UTF-8")), Locale::ZhTw);
+        assert_eq!(of(Some("si:fr:en"), Some("si_LK.UTF-8")), Locale::FrFr);
+        assert_eq!(of(Some("fr"), Some("C.UTF-8")), Locale::EnUs);
+        assert_eq!(of(None, Some("si_LK")), Locale::EnUs);
+    }
 
     #[test]
     fn catalogs_parse_and_share_keys() {

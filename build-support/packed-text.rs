@@ -34,6 +34,9 @@ pub fn catalogs(name: &str, files: &[(&str, &str)]) {
                 .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
             flatten(prefix, catalog, &mut texts);
         }
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+            for_linux(language, &mut texts);
+        }
         (language, texts)
     });
     let keys: BTreeSet<_> = languages
@@ -67,6 +70,22 @@ pub fn catalogs(name: &str, files: &[(&str, &str)]) {
         code += &include(format!("{name}-{language}.z"), join(texts.collect()));
     }
     fs::write(output(&format!("{name}.rs")), code + "])").unwrap();
+}
+
+/// The catalogs are written for Windows. On Linux its name gives way to
+/// Linux's, and `linux-texts.json` holds the texts that are to differ in more.
+fn for_linux(language: &str, texts: &mut BTreeMap<String, String>) {
+    let path = source("build-support/linux-texts.json");
+    let own: BTreeMap<String, BTreeMap<String, String>> =
+        serde_json::from_slice(&fs::read(&path).unwrap())
+            .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    for (key, text) in texts {
+        if let Some(own) = own.get(language).and_then(|own| own.get(key)) {
+            text.clone_from(own);
+        } else if text.contains("Windows") {
+            *text = text.replace("Windows", "Linux");
+        }
+    }
 }
 
 /// Packs one file of the repository as `<file name>.z`.
