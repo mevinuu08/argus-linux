@@ -640,6 +640,7 @@ pub mod admin {
     }
     pub fn status(_id: &str) -> Status {
         Status {
+            #[cfg(target_os = "linux")]
             elevated: argus_core::privilege::is_elevated(),
             ..Status::default()
         }

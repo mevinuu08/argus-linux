@@ -1,0 +1,30 @@
+name: Problem with the Linux version
+description: Something in Argus for Linux is wrong, missing or hard to use
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: info
+    attributes:
+      label: Diagnostic information
+      description: In Argus, open About and choose "Copy diagnostic information", then paste it here. If Argus does not open, write that instead.
+  - type: input
+    id: system
+    attributes:
+      label: Your Linux and desktop
+      placeholder: Ubuntu 26.04, GNOME, Wayland
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which file did you install?
+      options:
+        - .deb
+        - AppImage
+        - Built it myself

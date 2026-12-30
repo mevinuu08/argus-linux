@@ -368,6 +368,16 @@ impl ProcessColumn {
             Self::CreateTime => {
                 return (p.create_time.0 > 0).then_some(p.create_time.0 as f64);
             }
+            // Linux tells a program's use only for its own user, and not for
+            // every card: without any reading there is no zero to show.
+            Self::Gpu
+                if cfg!(target_os = "linux")
+                    && p.gpu == 0.
+                    && p.gpu_dedicated.is_none()
+                    && p.gpu_shared.is_none() =>
+            {
+                return None;
+            }
             Self::Gpu => return Some(f64::from(p.gpu)).filter(|v| v.is_finite()),
             Self::Npu => {
                 return p
@@ -394,6 +404,22 @@ impl ProcessColumn {
             _ => {}
         }
         if p.counters_pending {
+            return None;
+        }
+        // Linux keeps all of these in one file, closed to other users.
+        if cfg!(target_os = "linux")
+            && p.disk_read.is_none()
+            && matches!(
+                self,
+                Self::Io
+                    | Self::IoRead
+                    | Self::IoWrite
+                    | Self::IoOther
+                    | Self::IoReadTotal
+                    | Self::IoWriteTotal
+                    | Self::IoOtherTotal
+            )
+        {
             return None;
         }
         match self {
@@ -1438,6 +1464,20 @@ mod tests {
         gpu: true,
         npu: false,
     };
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn what_linux_does_not_tell_is_no_zero() {
+        let mut row = argus_core::ProcessRow::default();
+        for column in [ProcessColumn::Gpu, ProcessColumn::Io, ProcessColumn::IoRead] {
+            assert_eq!(column.process_metric(&row), None);
+        }
+        row.disk_read = Some(0);
+        row.gpu_shared = Some(0);
+        for column in [ProcessColumn::Gpu, ProcessColumn::Io, ProcessColumn::IoRead] {
+            assert_eq!(column.process_metric(&row), Some(0.));
+        }
+    }
 
     #[test]
     fn selection_keeps_name_and_rejects_unknown_duplicate_and_invalid_widths() {

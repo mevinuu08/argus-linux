@@ -8,7 +8,6 @@
 
 [Download](https://github.com/mevinuu08/argus-linux/releases) · [Report a problem](https://github.com/mevinuu08/argus-linux/issues) · [The original Argus for Windows](https://github.com/Ray-lea/Argus)
 
-
 </div>
 
 This is an early version made by [@mevinuu08](https://github.com/mevinuu08). The Argus project neither makes nor supports it, so please report Linux problems here and not there.

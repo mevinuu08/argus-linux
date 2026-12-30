@@ -396,11 +396,14 @@ impl Desktop {
             ),
             (
                 label("performance.cpu.virtualization"),
-                plain(label(if cpu.virtualization {
-                    "common.enabled"
+                plain(if cpu.virtualization {
+                    label("common.enabled")
+                } else if cfg!(any(windows, target_arch = "x86_64")) {
+                    label("performance.cpu.notEnabled")
                 } else {
-                    "performance.cpu.notEnabled"
-                })),
+                    // An ARM processor on Linux tells only what is in use.
+                    missing()
+                }),
             ),
             (
                 tr!("performance.cpu.cache", level = 1),

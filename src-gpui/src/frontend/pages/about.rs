@@ -34,8 +34,10 @@ const WEBSITE_PAGES: &[(&str, &str)] = &[
     ("guide", "GuideIcon"),
     ("changelog", "NotesIcon"),
 ];
-const REPOSITORY_PAGES: [(&str, &str); 3] = [
+/// The repository of the Linux version has no discussions of its own.
+const REPOSITORY_PAGES: &[(&str, &str)] = &[
     ("issues", "IssueIcon"),
+    #[cfg(windows)]
     ("discussions", "DiscussionIcon"),
     ("releases", "ReleaseIcon"),
 ];
@@ -508,7 +510,7 @@ impl Desktop {
                 widgets::shown_address(crate::updater::REPO).to_owned(),
                 p.ink,
                 || crate::app_command::AppCommand::OpenRepository,
-                &REPOSITORY_PAGES,
+                REPOSITORY_PAGES,
                 cx,
             ))
             .into_any_element()

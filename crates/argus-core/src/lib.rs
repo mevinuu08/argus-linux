@@ -71,7 +71,7 @@ pub mod watch;
 mod webview;
 pub mod work_units;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 pub mod linux;
 #[cfg(windows)]
 pub use collector::Collector;
@@ -80,7 +80,7 @@ pub use collector::{
     SystemSource,
 };
 pub use identity::{BirthTime, NtBirthTicks, ProcessBirthMs, UnixBirthMs};
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 pub use linux::{Collector, dump, net_process, privilege};
 pub use meta::MetaStore;
 pub use process::{ExtraCounters, ProcessExtra, ProcessRow};

@@ -210,9 +210,14 @@ pub fn process_details_instance(
     {
         details::query_instance(pid, create_time, path.as_deref())
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     {
         argus_core::linux::details::query_instance(pid, create_time, path.as_deref())
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        let _ = (pid, create_time, path);
+        ProcessDetails::default()
     }
 }
 
@@ -387,10 +392,15 @@ fn terminate_local(
             actions::terminate(pid, create_time, force)
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     {
         let _ = quiet_denied;
         argus_core::linux::actions::terminate(pid, create_time, force)
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        let _ = (pid, create_time, force, quiet_denied);
+        unsupported()
     }
 }
 
@@ -508,11 +518,16 @@ pub fn kill_process_tree(
             },
         )
     };
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let result = {
         let _ = (elevated, router);
         argus_core::linux::actions::terminate_tree(pid, ProcessBirthMs::from_raw(create_time))
             .map_err(AppActionError::from)
+    };
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let result = {
+        let _ = (elevated, router, pid, create_time);
+        unsupported().map_err(AppActionError::from)
     };
     sampler.send(Control::Refresh);
     result
@@ -544,9 +559,14 @@ pub fn set_priority(
             {
                 actions::set_priority(pid, create_time, priority)
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
                 argus_core::linux::actions::set_priority(pid, create_time, priority)
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
+            {
+                let _ = (pid, create_time, priority);
+                unsupported()
             }
         },
     );
@@ -577,9 +597,14 @@ pub fn set_efficiency_mode(
             {
                 actions::set_efficiency_mode(pid, create_time, on)
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
                 argus_core::linux::actions::set_efficiency_mode(pid, create_time, on)
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
+            {
+                let _ = (pid, create_time, on);
+                unsupported()
             }
         },
     );
@@ -717,9 +742,14 @@ pub fn set_suspended(
             {
                 actions::set_suspended(pid, create_time, suspend)
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
                 argus_core::linux::actions::set_suspended(pid, create_time, suspend)
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
+            {
+                let _ = (pid, create_time, suspend);
+                unsupported()
             }
         },
     );
@@ -1555,10 +1585,15 @@ pub fn open_log_dir(shell: &dyn ShellPort, app_log_dir: &Path) -> Result<(), Str
 pub fn list_services(services: &ServiceCatalog) -> Result<Vec<ServiceInfo>, AppActionError> {
     #[cfg(windows)]
     let raw = services.list();
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let raw = {
         let _ = services;
         argus_core::linux::services::list()
+    };
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let raw = {
+        let _ = services;
+        unsupported()
     };
     action_result(
         "list Windows services",
@@ -1592,10 +1627,15 @@ pub fn control_service(
             {
                 services.control(&name, action)
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
                 let _ = services;
                 argus_core::linux::services::control(&name, action)
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
+            {
+                let _ = (services, &name, action);
+                unsupported()
             }
         },
     );
@@ -1627,10 +1667,15 @@ pub fn set_service_start_type(
             {
                 services.set_start_type(&name, start_type)
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
             {
                 let _ = services;
                 argus_core::linux::services::set_start_type(&name, start_type)
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
+            {
+                let _ = (services, &name, start_type);
+                unsupported()
             }
         },
     )
@@ -1726,17 +1771,27 @@ pub fn list_startup(meta: &argus_core::MetaStore) -> Vec<StartupItem> {
     {
         startup::list(meta)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     {
         argus_core::linux::startup::list(meta)
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        let _ = meta;
+        Vec::new()
     }
 }
 
 pub fn set_startup_enabled(id: String, enabled: bool) -> Result<(), AppActionError> {
     #[cfg(windows)]
     let raw = startup::set_enabled(&id, enabled);
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let raw = argus_core::linux::startup::set_enabled(&id, enabled);
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let raw = {
+        let _ = (id, enabled);
+        unsupported()
+    };
     action_result(
         if enabled {
             "enable startup item"
@@ -1751,8 +1806,13 @@ pub fn set_startup_enabled(id: String, enabled: bool) -> Result<(), AppActionErr
 pub fn delete_startup_item(id: String) -> Result<(), AppActionError> {
     #[cfg(windows)]
     let raw = startup::delete(&id);
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let raw = argus_core::linux::startup::delete(&id);
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let raw = {
+        let _ = id;
+        unsupported()
+    };
     action_result(
         "delete startup item",
         "local",
@@ -1765,9 +1825,13 @@ pub fn list_connections() -> Vec<Connection> {
     {
         connections::list()
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     {
         argus_core::linux::connections::list()
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        Vec::new()
     }
 }
 
@@ -1809,8 +1873,10 @@ pub fn find_lockers(
 ) -> Result<LockReport, AppActionError> {
     #[cfg(windows)]
     let base = filelock::find_lockers(&paths);
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let base = argus_core::linux::filelock::find_lockers(&paths);
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let base = unsupported();
     action_result(
         "find file locks",
         "Restart Manager and handle scan",
