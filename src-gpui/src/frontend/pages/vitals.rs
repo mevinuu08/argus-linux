@@ -678,8 +678,16 @@ impl Desktop {
                 color: p.gpu,
                 top: 100.,
                 scale: "100%".into(),
-                figure: format!("{}", f64::from(gpu.util).round()),
-                unit: "%".into(),
+                figure: if source == "unavailable" {
+                    "—".into()
+                } else {
+                    format!("{}", f64::from(gpu.util).round())
+                },
+                unit: if source == "unavailable" {
+                    String::new()
+                } else {
+                    "%".into()
+                },
                 readings: known(vec![
                     (
                         "vital-gpu-temperature",

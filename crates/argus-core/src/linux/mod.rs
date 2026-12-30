@@ -13,7 +13,6 @@ mod drm;
 pub mod filelock;
 mod gpu;
 mod hardware;
-pub(crate) mod icons;
 pub mod inspector;
 mod pci;
 mod process;
@@ -105,6 +104,9 @@ impl Collector {
     pub fn set_process_user_names(&mut self, enabled: bool) {
         self.processes.set_user_names(enabled);
     }
+
+    /// No unprivileged reading says which process traffic belongs to.
+    pub fn defer_process_network(&mut self, _name: &str, _elevated: bool, _ownership: fn(bool)) {}
 
     pub fn enable_process_network(&mut self, _session_name: &str) -> bool {
         false

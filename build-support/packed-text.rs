@@ -79,13 +79,21 @@ fn for_linux(language: &str, texts: &mut BTreeMap<String, String>) {
     let own: BTreeMap<String, BTreeMap<String, String>> =
         serde_json::from_slice(&fs::read(&path).unwrap())
             .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
-    for (key, text) in texts {
-        if let Some(own) = own.get(language).and_then(|own| own.get(key)) {
-            text.clone_from(own);
-        } else if text.contains("Windows") {
-            *text = text.replace("Windows", "Linux");
+    for text in texts.values_mut().filter(|text| text.contains("Windows")) {
+        *text = text.replace("Windows", "Linux");
+    }
+    // Each caller packs some of the catalogs: only their keys belong to it.
+    let packed: BTreeSet<_> = texts.keys().map(|key| catalog(key).to_owned()).collect();
+    for (key, text) in own.get(language).into_iter().flatten() {
+        if packed.contains(catalog(key)) {
+            texts.insert(key.clone(), text.clone());
         }
     }
+}
+
+/// The file a key is from: the part before its first dot.
+fn catalog(key: &str) -> &str {
+    key.split('.').next().unwrap_or(key)
 }
 
 /// Packs one file of the repository as `<file name>.z`.

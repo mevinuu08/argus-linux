@@ -10,7 +10,10 @@
     "settings.about.tagline": "快速、现代、信息丰富的任务管理器。非官方的 Linux 社区版。",
     "performance.memory.committedDescription": "Linux 已向进程和系统自身承诺提供的内存。它可以超过实际内存，因为其中很大一部分不会被用到。",
     "performance.memory.pageFileUsage": "交换空间：使用中 {used}（峰值 {peak}），共 {size}",
-    "performance.memory.pageFileDescription": "交换空间位于磁盘或压缩内存中，用来存放很少使用的页面"
+    "performance.memory.pageFileDescription": "交换空间位于磁盘或压缩内存中，用来存放很少使用的页面",
+    "performance.gpu.utilSource.driver": "显卡驱动",
+    "performance.gpu.utilSource.unavailable": "驱动未提供",
+    "settings.startup.autostart.desc": "登录后打开 Argus 的窗口。"
   },
   "zh-TW": {
     "processes.section.windows": "系統處理程序",
@@ -18,7 +21,11 @@
     "settings.theme.system": "跟隨系統",
     "performance.memory.committedPageFile": "交換空間 {value}",
     "performance.memory.commitLimitSplit": "實體記憶體 {memory} 加交換空間 {file}",
-    "common.languageSystem": "跟隨系統"
+    "common.languageSystem": "跟隨系統",
+    "settings.about.tagline": "快速、現代、資訊豐富的 Linux 工作管理員。非官方的 Linux 社群版。",
+    "performance.gpu.utilSource.driver": "顯示卡驅動程式",
+    "performance.gpu.utilSource.unavailable": "驅動程式未提供",
+    "settings.startup.autostart.desc": "登入後開啟 Argus 的視窗。"
   },
   "en-US": {
     "processes.section.windows": "System processes",
@@ -31,7 +38,10 @@
     "settings.about.tagline": "A fast, modern, information-rich task manager. Unofficial community version for Linux.",
     "performance.memory.committedDescription": "Memory Linux has promised to processes and to itself. It can be more than there is: Linux counts on much of it never being used.",
     "performance.memory.pageFileUsage": "Swap {used} in use (peak {peak}), {size} available",
-    "performance.memory.pageFileDescription": "Swap is room on a disk, or compressed in memory, for pages that are rarely used"
+    "performance.memory.pageFileDescription": "Swap is room on a disk, or compressed in memory, for pages that are rarely used",
+    "performance.gpu.utilSource.driver": "Graphics driver",
+    "performance.gpu.utilSource.unavailable": "Not provided by the driver",
+    "settings.startup.autostart.desc": "Opens the Argus window after you sign in."
   },
   "es-ES": {
     "processes.section.windows": "Procesos del sistema",
@@ -39,7 +49,11 @@
     "settings.theme.system": "Igual que el sistema",
     "performance.memory.committedPageFile": "Intercambio {value}",
     "performance.memory.commitLimitSplit": "Memoria física {memory} más intercambio {file}",
-    "common.languageSystem": "Igual que el sistema"
+    "common.languageSystem": "Igual que el sistema",
+    "settings.about.tagline": "Un administrador de tareas para Linux rápido, moderno y con información detallada. Versión no oficial de la comunidad para Linux.",
+    "performance.gpu.utilSource.driver": "Controlador gráfico",
+    "performance.gpu.utilSource.unavailable": "No lo proporciona el controlador",
+    "settings.startup.autostart.desc": "Abre la ventana de Argus al iniciar sesión."
   },
   "de-DE": {
     "processes.section.windows": "Systemprozesse",
@@ -47,7 +61,11 @@
     "settings.theme.system": "Wie im System",
     "performance.memory.committedPageFile": "Swap {value}",
     "performance.memory.commitLimitSplit": "Physischer Speicher {memory} plus Swap {file}",
-    "common.languageSystem": "Wie im System"
+    "common.languageSystem": "Wie im System",
+    "settings.about.tagline": "Ein schneller, moderner und informativer Task-Manager für Linux. Inoffizielle Community-Version für Linux.",
+    "performance.gpu.utilSource.driver": "Grafiktreiber",
+    "performance.gpu.utilSource.unavailable": "Vom Treiber nicht bereitgestellt",
+    "settings.startup.autostart.desc": "Öffnet das Argus-Fenster nach der Anmeldung."
   },
   "ja-JP": {
     "processes.section.windows": "システム プロセス",
@@ -55,7 +73,11 @@
     "settings.theme.system": "システムに合わせる",
     "performance.memory.committedPageFile": "スワップ {value}",
     "performance.memory.commitLimitSplit": "物理メモリ {memory} とスワップ {file}",
-    "common.languageSystem": "システムに合わせる"
+    "common.languageSystem": "システムに合わせる",
+    "settings.about.tagline": "高速でモダンな、情報豊富な Linux タスク マネージャー。Linux 向けの非公式コミュニティ版です。",
+    "performance.gpu.utilSource.driver": "グラフィックス ドライバー",
+    "performance.gpu.utilSource.unavailable": "ドライバーから提供されていません",
+    "settings.startup.autostart.desc": "サインイン後に Argus のウィンドウを開きます。"
   },
   "ko-KR": {
     "processes.section.windows": "시스템 프로세스",
@@ -63,7 +85,11 @@
     "settings.theme.system": "시스템 설정과 같게",
     "performance.memory.committedPageFile": "스왑 {value}",
     "performance.memory.commitLimitSplit": "실제 메모리 {memory} + 스왑 {file}",
-    "common.languageSystem": "시스템 설정과 같게"
+    "common.languageSystem": "시스템 설정과 같게",
+    "settings.about.tagline": "빠르고 다양한 정보를 한눈에 보여 주는 Linux 작업 관리자입니다. Linux용 비공식 커뮤니티 버전입니다.",
+    "performance.gpu.utilSource.driver": "그래픽 드라이버",
+    "performance.gpu.utilSource.unavailable": "드라이버에서 제공하지 않음",
+    "settings.startup.autostart.desc": "로그인하면 Argus 창을 엽니다."
   },
   "fr-FR": {
     "processes.section.windows": "Processus système",
@@ -71,7 +97,11 @@
     "settings.theme.system": "Comme le système",
     "performance.memory.committedPageFile": "Swap {value}",
     "performance.memory.commitLimitSplit": "Mémoire physique {memory} plus swap {file}",
-    "common.languageSystem": "Comme le système"
+    "common.languageSystem": "Comme le système",
+    "settings.about.tagline": "Un gestionnaire de tâches rapide, moderne et riche en informations pour Linux. Version communautaire non officielle pour Linux.",
+    "performance.gpu.utilSource.driver": "Pilote graphique",
+    "performance.gpu.utilSource.unavailable": "Non fourni par le pilote",
+    "settings.startup.autostart.desc": "Ouvre la fenêtre d’Argus après la connexion."
   },
   "ru-RU": {
     "processes.section.windows": "Системные процессы",
@@ -79,7 +109,11 @@
     "settings.theme.system": "Как в системе",
     "performance.memory.committedPageFile": "Подкачка {value}",
     "performance.memory.commitLimitSplit": "Физическая память {memory} и подкачка {file}",
-    "common.languageSystem": "Как в системе"
+    "common.languageSystem": "Как в системе",
+    "settings.about.tagline": "Быстрый, современный и информативный диспетчер задач для Linux. Неофициальная версия сообщества для Linux.",
+    "performance.gpu.utilSource.driver": "Графический драйвер",
+    "performance.gpu.utilSource.unavailable": "Драйвер не сообщает",
+    "settings.startup.autostart.desc": "Открывает окно Argus после входа в систему."
   },
   "tr-TR": {
     "processes.section.windows": "Sistem işlemleri",
@@ -87,7 +121,11 @@
     "settings.theme.system": "Sistemle aynı",
     "performance.memory.committedPageFile": "Takas {value}",
     "performance.memory.commitLimitSplit": "Fiziksel bellek {memory} artı takas {file}",
-    "common.languageSystem": "Sistemle aynı"
+    "common.languageSystem": "Sistemle aynı",
+    "settings.about.tagline": "Hızlı, modern ve bilgi dolu bir Linux görev yöneticisi. Linux için resmî olmayan topluluk sürümü.",
+    "performance.gpu.utilSource.driver": "Grafik sürücüsü",
+    "performance.gpu.utilSource.unavailable": "Sürücü sağlamıyor",
+    "settings.startup.autostart.desc": "Oturum açtıktan sonra Argus penceresini açar."
   },
   "pt-BR": {
     "processes.section.windows": "Processos do sistema",
@@ -95,7 +133,11 @@
     "settings.theme.system": "Igual ao sistema",
     "performance.memory.committedPageFile": "Swap {value}",
     "performance.memory.commitLimitSplit": "Memória física {memory} mais swap {file}",
-    "common.languageSystem": "Igual ao sistema"
+    "common.languageSystem": "Igual ao sistema",
+    "settings.about.tagline": "Um gerenciador de tarefas rápido, moderno e rico em informações para Linux. Versão não oficial da comunidade para Linux.",
+    "performance.gpu.utilSource.driver": "Driver gráfico",
+    "performance.gpu.utilSource.unavailable": "Não fornecido pelo driver",
+    "settings.startup.autostart.desc": "Abre a janela do Argus depois de entrar."
   },
   "it-IT": {
     "processes.section.windows": "Processi di sistema",
@@ -103,7 +145,11 @@
     "settings.theme.system": "Come il sistema",
     "performance.memory.committedPageFile": "Swap {value}",
     "performance.memory.commitLimitSplit": "Memoria fisica {memory} più swap {file}",
-    "common.languageSystem": "Come il sistema"
+    "common.languageSystem": "Come il sistema",
+    "settings.about.tagline": "Un gestore attività per Linux veloce, moderno e ricco di informazioni. Versione non ufficiale della comunità per Linux.",
+    "performance.gpu.utilSource.driver": "Driver grafico",
+    "performance.gpu.utilSource.unavailable": "Non fornito dal driver",
+    "settings.startup.autostart.desc": "Apre la finestra di Argus dopo l’accesso."
   },
   "he-IL": {
     "processes.section.windows": "תהליכי מערכת",
@@ -111,7 +157,11 @@
     "settings.theme.system": "כמו במערכת",
     "performance.memory.committedPageFile": "החלפה {value}",
     "performance.memory.commitLimitSplit": "זיכרון פיזי {memory} ועוד החלפה {file}",
-    "common.languageSystem": "כמו במערכת"
+    "common.languageSystem": "כמו במערכת",
+    "settings.about.tagline": "מנהל משימות ל-Linux מהיר, מודרני ועשיר במידע. גרסת קהילה לא רשמית ל‑Linux.",
+    "performance.gpu.utilSource.driver": "מנהל ההתקן הגרפי",
+    "performance.gpu.utilSource.unavailable": "מנהל ההתקן אינו מספק",
+    "settings.startup.autostart.desc": "פותח את חלון Argus לאחר הכניסה."
   },
   "uk-UA": {
     "processes.section.windows": "Системні процеси",
@@ -119,7 +169,11 @@
     "settings.theme.system": "Як у системі",
     "performance.memory.committedPageFile": "Підкачка {value}",
     "performance.memory.commitLimitSplit": "Фізична пам’ять {memory} і підкачка {file}",
-    "common.languageSystem": "Як у системі"
+    "common.languageSystem": "Як у системі",
+    "settings.about.tagline": "Швидкий, сучасний та інформативний диспетчер завдань Linux. Неофіційна версія спільноти для Linux.",
+    "performance.gpu.utilSource.driver": "Графічний драйвер",
+    "performance.gpu.utilSource.unavailable": "Драйвер не надає",
+    "settings.startup.autostart.desc": "Відкриває вікно Argus після входу."
   },
   "ar-SA": {
     "processes.section.windows": "عمليات النظام",
@@ -127,6 +181,10 @@
     "settings.theme.system": "مثل النظام",
     "performance.memory.committedPageFile": "التبديل {value}",
     "performance.memory.commitLimitSplit": "الذاكرة الفعلية {memory} والتبديل {file}",
-    "common.languageSystem": "مثل النظام"
+    "common.languageSystem": "مثل النظام",
+    "settings.about.tagline": "مدير مهام Linux سريع وحديث وغني بالمعلومات. إصدار مجتمعي غير رسمي لنظام Linux.",
+    "performance.gpu.utilSource.driver": "برنامج تشغيل الرسومات",
+    "performance.gpu.utilSource.unavailable": "لا يوفّره برنامج التشغيل",
+    "settings.startup.autostart.desc": "يفتح نافذة Argus بعد تسجيل الدخول."
   }
 }

@@ -157,8 +157,9 @@ mod tests {
     #[cfg(windows)]
     use super::HELD_PATIENCE;
     use super::{create, is_staging, replace_waiting};
+    use std::io::Write;
     #[cfg(windows)]
-    use std::{io::Write, os::windows::fs::OpenOptionsExt, time::Duration};
+    use std::{os::windows::fs::OpenOptionsExt, time::Duration};
 
     // Elsewhere an open file can be replaced.
     #[cfg(windows)]

@@ -18,6 +18,8 @@ impl Desktop {
             .iter()
             .filter_map(Value::as_str)
             .filter(|step| sensors || *step != "sensors")
+            // The other steps set up what Argus adds to Windows.
+            .filter(|step| cfg!(windows) || matches!(*step, "welcome" | "display" | "tips"))
             .collect()
     }
 
@@ -491,7 +493,11 @@ impl Desktop {
                 );
                 body = body
                     .child(header)
-                    .child(self.onboarding_sources(cx))
+                    .child(if cfg!(windows) {
+                        self.onboarding_sources(cx)
+                    } else {
+                        self.onboarding_note(label("settings.about.tagline"), false)
+                    })
                     .child(
                         self.onboarding_row(
                             self.title_with_plugin_links(

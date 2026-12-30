@@ -892,14 +892,17 @@ impl Desktop {
         let integrated = info.intel_integrated;
         let gb_pair = |used: f64, total: f64| format!("{} / {}", gb(used), gb(total));
         let source = gpu.util_source.as_str();
+        let known = source != "unavailable";
         let mut stats = vec![
             self.hinted(
                 "gpu-stat-util",
                 Some(label("performance.gpu.utilizationHint")),
                 self.stat(
                     label("performance.gpu.utilization"),
-                    format!("{}", f64::from(gpu.util).round()),
-                    Some("%".into()),
+                    known
+                        .then(|| format!("{}", f64::from(gpu.util).round()))
+                        .unwrap_or_else(|| "—".into()),
+                    known.then(|| "%".into()),
                     Some(label(&format!("performance.gpu.utilSource.{source}"))),
                 ),
             ),

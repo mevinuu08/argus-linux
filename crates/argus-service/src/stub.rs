@@ -1101,7 +1101,7 @@ pub mod inspector {
     pub fn query(request: argus_core::inspector::Request) -> argus_core::inspector::Report {
         #[cfg(target_os = "linux")]
         {
-            argus_core::inspector::query(request)
+            argus_core::linux::inspector::query(request)
         }
         #[cfg(not(target_os = "linux"))]
         {

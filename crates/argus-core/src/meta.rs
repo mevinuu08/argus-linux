@@ -3,6 +3,8 @@
 
 #[cfg(windows)]
 pub(crate) mod icons;
+#[cfg(target_os = "linux")]
+mod linux_icons;
 
 use std::collections::{HashMap, HashSet};
 #[cfg(any(windows, target_os = "linux"))]
@@ -580,7 +582,7 @@ pub(crate) fn is_remote_path(path: &str) -> bool {
 
 #[cfg(target_os = "linux")]
 fn linux_worker(store: Weak<MetaStore>, rx: Receiver<String>) {
-    let mut index = crate::linux::icons::LinuxIconIndex::build();
+    let mut index = linux_icons::LinuxIconIndex::build();
     while let Ok(path) = rx.recv() {
         let (version, icon) = index.resolve(&path);
         match store.upgrade() {

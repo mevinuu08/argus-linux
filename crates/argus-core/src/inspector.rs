@@ -88,7 +88,5 @@ pub const MAX_ENTRIES: usize = 20_000;
 
 #[cfg(windows)]
 mod native;
-#[cfg(target_os = "linux")]
-pub use crate::linux::inspector::query;
 #[cfg(windows)]
 pub use native::{scan, scan_after};

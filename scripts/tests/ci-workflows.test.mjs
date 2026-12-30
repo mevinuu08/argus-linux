@@ -23,7 +23,9 @@ test("only main fills the build caches, and a failed build never does", () => {
     const at = `${file}: ${job}`;
     assert(!["release.yml", "signing.yml", "winget.yml"].includes(file), `${at}: what is published is built from nothing`);
     // Caches of a tag or a pull request serve that ref alone and push out main's.
-    assert.match(text, /^ +save-if: \$\{\{ github\.ref == 'refs\/heads\/main' \}\}$/m, at);
+    // The Linux version lives on a branch of its own, which is its main.
+    const main = file === "linux.yml" ? "linux" : "main";
+    assert(text.split("\n").some((line) => line.trim() === `save-if: \${{ github.ref == 'refs/heads/${main}' }}`), at);
     // Without it each job of a matrix or a renamed job starts a cache of its own.
     assert.match(text, /^ +shared-key: \S/m, at);
     // A build that stopped halfway would be kept under a key that is never written again.

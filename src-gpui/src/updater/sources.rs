@@ -10,7 +10,12 @@ use crate::update_transport::Error;
 use argus_core::tr;
 
 /// The upstream repository and its official release distribution hosts.
-pub(crate) const REPO: &str = "https://github.com/Ray-lea/Argus";
+pub(crate) const REPO: &str = if cfg!(target_os = "linux") {
+    // The community version's: its problems are not the project's to answer.
+    "https://github.com/mevinuu08/argus-linux"
+} else {
+    "https://github.com/Ray-lea/Argus"
+};
 const OFFICIAL_FEEDS: &str = "https://update.argustask.com";
 const OFFICIAL_DOWNLOADS: &str = "https://dl.argustask.com";
 /// Public GitHub proxies that served release downloads byte for byte when

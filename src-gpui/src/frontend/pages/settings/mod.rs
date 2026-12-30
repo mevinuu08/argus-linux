@@ -435,37 +435,14 @@ impl Desktop {
                 // The tray's settings are on the Components page.
                 if cfg!(windows) {
                     cards.push(self.components_link(cx));
+                } else {
+                    // Their own section is about the global shortcut.
+                    cards.push(self.shortcuts_card(cx));
                 }
             }
             "hotkey" => {
                 cards.push(self.hotkey_card(window, cx));
-                let view = self
-                    .btn(
-                        "shortcuts",
-                        label("settings.shortcuts.view"),
-                        None,
-                        Tone::Plain,
-                    )
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.open_dialog("shortcuts", json!({}), window, cx)
-                    }))
-                    .into_any_element();
-                let shortcuts_title = label("settings.shortcuts.title");
-                cards.push(SectionCard::new(
-                    self.setting(
-                        "shortcuts",
-                        self.glyph("KeyboardIcon"),
-                        shortcuts_title.clone(),
-                        None,
-                        None,
-                        vec![view],
-                    ),
-                    [
-                        shortcuts_title,
-                        label("settings.shortcuts.view"),
-                        label("settings.shortcuts.scope"),
-                    ],
-                ));
+                cards.push(self.shortcuts_card(cx));
             }
             "privilege" => {
                 cards.push(self.administrator_card(window, cx));
@@ -479,53 +456,8 @@ impl Desktop {
                 }
             }
             "motion" => {
-                let window_motion = self.toggle(
-                    "window-motion",
-                    label("settings.motion.window.title"),
-                    crate::window_motion::enabled(),
-                    false,
-                    |this, on, window, cx| {
-                        this.preference(
-                            "windowMotion",
-                            json!(if on { "on" } else { "off" }),
-                            window,
-                            cx,
-                        );
-                    },
-                    window,
-                    cx,
-                );
-                cards.push(self.setting_text(
-                    "windowMotion",
-                    "AppIcon",
-                    "settings.motion.window.title",
-                    "settings.motion.window.desc",
-                    vec![window_motion],
-                ));
-                // The Task Manager entries fade in only with the window fades on;
-                // the choice is kept while they are off.
-                use crate::frontend::backend::TASK_MANAGER_FADE;
-                let task_manager_fade = self.toggle(
-                    "task-manager-fade",
-                    label("settings.motion.taskManager.title"),
-                    self.prefs.get::<bool>(TASK_MANAGER_FADE, false),
-                    false,
-                    |this, on, window, cx| {
-                        this.preference(TASK_MANAGER_FADE, json!(on), window, cx);
-                    },
-                    window,
-                    cx,
-                );
-                cards.push(
-                    self.setting_text(
-                        "taskManagerFade",
-                        "KeyboardIcon",
-                        "settings.motion.taskManager.title",
-                        "settings.motion.taskManager.desc",
-                        vec![task_manager_fade],
-                    )
-                    .folded("taskManagerFade", crate::window_motion::enabled()),
-                );
+                #[cfg(windows)]
+                self.window_motion_cards(&mut cards, window, cx);
                 let motion = self.motion_toggle("ui-motion", window, cx);
                 cards.push(self.setting_text(
                     "uiMotion",
@@ -589,6 +521,94 @@ impl Desktop {
             _ => {}
         }
         cards
+    }
+
+    /// Opens the list of shortcuts.
+    fn shortcuts_card(&self, cx: &mut Context<Self>) -> SectionCard {
+        let view = self
+            .btn(
+                "shortcuts",
+                label("settings.shortcuts.view"),
+                None,
+                Tone::Plain,
+            )
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.open_dialog("shortcuts", json!({}), window, cx)
+            }))
+            .into_any_element();
+        let shortcuts_title = label("settings.shortcuts.title");
+        SectionCard::new(
+            self.setting(
+                "shortcuts",
+                self.glyph("KeyboardIcon"),
+                shortcuts_title.clone(),
+                None,
+                None,
+                vec![view],
+            ),
+            [
+                shortcuts_title,
+                label("settings.shortcuts.view"),
+                label("settings.shortcuts.scope"),
+            ],
+        )
+    }
+
+    /// The fades of the whole window, which Windows draws.
+    #[cfg(windows)]
+    fn window_motion_cards(
+        &mut self,
+        cards: &mut Vec<SectionCard>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let window_motion = self.toggle(
+            "window-motion",
+            label("settings.motion.window.title"),
+            crate::window_motion::enabled(),
+            false,
+            |this, on, window, cx| {
+                this.preference(
+                    "windowMotion",
+                    json!(if on { "on" } else { "off" }),
+                    window,
+                    cx,
+                );
+            },
+            window,
+            cx,
+        );
+        cards.push(self.setting_text(
+            "windowMotion",
+            "AppIcon",
+            "settings.motion.window.title",
+            "settings.motion.window.desc",
+            vec![window_motion],
+        ));
+        // The Task Manager entries fade in only with the window fades on;
+        // the choice is kept while they are off.
+        use crate::frontend::backend::TASK_MANAGER_FADE;
+        let task_manager_fade = self.toggle(
+            "task-manager-fade",
+            label("settings.motion.taskManager.title"),
+            self.prefs.get::<bool>(TASK_MANAGER_FADE, false),
+            false,
+            |this, on, window, cx| {
+                this.preference(TASK_MANAGER_FADE, json!(on), window, cx);
+            },
+            window,
+            cx,
+        );
+        cards.push(
+            self.setting_text(
+                "taskManagerFade",
+                "KeyboardIcon",
+                "settings.motion.taskManager.title",
+                "settings.motion.taskManager.desc",
+                vec![task_manager_fade],
+            )
+            .folded("taskManagerFade", crate::window_motion::enabled()),
+        );
     }
 }
 
