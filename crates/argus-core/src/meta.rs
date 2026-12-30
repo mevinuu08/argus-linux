@@ -445,7 +445,7 @@ impl MetaStore {
         }
     }
 
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(target_os = "linux", all(windows, test)))]
     fn insert(
         &self,
         path: &str,

@@ -290,7 +290,11 @@ fn shared_program_paths_omit_the_file_servers_address() {
             r"\\?\UNC\ContosoServer\software\viewer.exe",
             "ContosoServer",
         ),
-        (r"D:\Users\ContosoOther\viewer.exe", "ContosoOther"),
+        if cfg!(windows) {
+            (r"D:\Users\ContosoOther\viewer.exe", "ContosoOther")
+        } else {
+            ("/home/ContosoOther/viewer.exe", "ContosoOther")
+        },
     ] {
         let mut fake = machine();
         fake.startup[0].path = Some(program.into());

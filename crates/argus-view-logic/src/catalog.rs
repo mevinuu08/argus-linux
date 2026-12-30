@@ -64,6 +64,18 @@ mod tests {
                 flatten(prefix, &catalog, &mut source);
             }
             let packed: Vec<_> = texts(locale).collect();
+            if cfg!(target_os = "linux") {
+                // `packed-text.rs` rewords some for Linux and adds a few.
+                let packed: BTreeMap<_, _> = packed.into_iter().collect();
+                for (key, text) in &source {
+                    let shown = packed[key.as_str()];
+                    assert!(!shown.contains("Windows"), "{key}");
+                    if !text.is_empty() {
+                        assert!(!shown.is_empty(), "{key}");
+                    }
+                }
+                continue;
+            }
             assert_eq!(packed.len(), source.len(), "{}", locale.tag());
             for (key, text) in packed {
                 assert_eq!(source.get(key).map(String::as_str), Some(text), "{key}");

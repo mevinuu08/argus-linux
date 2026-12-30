@@ -4,6 +4,10 @@
 //! a privileged service process and be driven over IPC without changes to the
 //! data model.
 
+// Some readings are worked out in code of their own, apart from the Windows
+// calls that feed it. It is tested everywhere and used on Windows alone.
+#![cfg_attr(not(windows), allow(dead_code))]
+
 pub mod actions;
 pub mod app_windows;
 pub mod artwork;

@@ -208,6 +208,7 @@ mod tests {
         assert_eq!(path(outside, &ascii), outside);
     }
 
+    #[cfg(windows)]
     #[test]
     fn known_folders_hide_the_account_in_paths() {
         let folders = vec![
@@ -244,6 +245,18 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn home_folders_hide_the_account_in_paths() {
+        for (input, expected) in [
+            ("/home/contoso/bin/tool", "/home/<user>/bin/tool"),
+            ("/usr/bin/tool", "/usr/bin/tool"),
+        ] {
+            assert_eq!(path(input, &[]), expected);
+        }
+    }
+
+    #[cfg(windows)]
     #[test]
     fn shared_paths_keep_the_share_and_hide_private_profile_names() {
         for (input, expected) in [
