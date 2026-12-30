@@ -1066,9 +1066,11 @@ impl Desktop {
                             ],
                         ),
                         label("onboarding.tips.menu").into_any_element(),
+                        #[cfg(windows)]
                         label("onboarding.tips.pick").into_any_element(),
                         label("onboarding.tips.drop").into_any_element(),
                         label("onboarding.tips.history").into_any_element(),
+                        #[cfg(windows)]
                         label("onboarding.tips.ai").into_any_element(),
                     ]))
                     .child(self.onboarding_note(label("onboarding.tips.reopen"), false));

@@ -42,7 +42,8 @@
     "processes.diskUnavailable.start": "Linux 只允许读取您自己程序的磁盘用量。",
     "processes.diskUnavailable.requests": "Linux 只允许读取您自己程序的磁盘用量。",
     "processes.diskUnavailable.pending": "Linux 只允许读取您自己程序的磁盘用量。",
-    "processes.diskUnavailable.unavailable": "Linux 只允许读取您自己程序的磁盘用量。"
+    "processes.diskUnavailable.unavailable": "Linux 只允许读取您自己程序的磁盘用量。",
+    "onboarding.tips.menu": "右键单击进程，可结束、调整优先级或开启效率模式；按住 Ctrl 或 Shift 单击可选中多个进程，一并操作"
   },
   "zh-TW": {
     "processes.section.windows": "系統處理程序",
@@ -83,7 +84,8 @@
     "processes.diskUnavailable.start": "Linux 只允許讀取您自己程式的磁碟用量。",
     "processes.diskUnavailable.requests": "Linux 只允許讀取您自己程式的磁碟用量。",
     "processes.diskUnavailable.pending": "Linux 只允許讀取您自己程式的磁碟用量。",
-    "processes.diskUnavailable.unavailable": "Linux 只允許讀取您自己程式的磁碟用量。"
+    "processes.diskUnavailable.unavailable": "Linux 只允許讀取您自己程式的磁碟用量。",
+    "onboarding.tips.menu": "在處理程序上按一下滑鼠右鍵，可結束、調整優先順序或開啟效率模式；按住 Ctrl 或 Shift 再按一下可選取多個處理程序，一併操作"
   },
   "en-US": {
     "processes.section.windows": "System processes",
@@ -128,7 +130,8 @@
     "processes.diskUnavailable.start": "Linux shows disk use only for your own programs.",
     "processes.diskUnavailable.requests": "Linux shows disk use only for your own programs.",
     "processes.diskUnavailable.pending": "Linux shows disk use only for your own programs.",
-    "processes.diskUnavailable.unavailable": "Linux shows disk use only for your own programs."
+    "processes.diskUnavailable.unavailable": "Linux shows disk use only for your own programs.",
+    "onboarding.tips.menu": "Right-click a process to end it, change its priority or turn on efficiency mode; Ctrl + click or Shift + click selects several to act on them at once"
   },
   "es-ES": {
     "processes.section.windows": "Procesos del sistema",
@@ -169,7 +172,8 @@
     "processes.diskUnavailable.start": "Linux solo muestra el uso de disco de tus propios programas.",
     "processes.diskUnavailable.requests": "Linux solo muestra el uso de disco de tus propios programas.",
     "processes.diskUnavailable.pending": "Linux solo muestra el uso de disco de tus propios programas.",
-    "processes.diskUnavailable.unavailable": "Linux solo muestra el uso de disco de tus propios programas."
+    "processes.diskUnavailable.unavailable": "Linux solo muestra el uso de disco de tus propios programas.",
+    "onboarding.tips.menu": "Haga clic derecho en un proceso para finalizarlo, cambiar su prioridad o activar el modo de eficiencia; con Ctrl + clic o Mayús + clic se seleccionan varios para actuar sobre todos a la vez"
   },
   "de-DE": {
     "processes.section.windows": "Systemprozesse",
@@ -210,7 +214,8 @@
     "processes.diskUnavailable.start": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
     "processes.diskUnavailable.requests": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
     "processes.diskUnavailable.pending": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
-    "processes.diskUnavailable.unavailable": "Linux zeigt die Datenträgernutzung nur für eigene Programme."
+    "processes.diskUnavailable.unavailable": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
+    "onboarding.tips.menu": "Ein Rechtsklick auf einen Prozess bietet Beenden, Priorität und Effizienzmodus an; mit Strg + Klick oder Umschalt + Klick lassen sich mehrere Prozesse gemeinsam bearbeiten"
   },
   "ja-JP": {
     "processes.section.windows": "システム プロセス",
@@ -251,7 +256,8 @@
     "processes.diskUnavailable.start": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
     "processes.diskUnavailable.requests": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
     "processes.diskUnavailable.pending": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
-    "processes.diskUnavailable.unavailable": "Linux では自分のプログラムのディスク使用量のみ表示されます。"
+    "processes.diskUnavailable.unavailable": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
+    "onboarding.tips.menu": "プロセスを右クリックすると、終了、優先度の変更、効率モードを操作できます。Ctrl または Shift を押しながらクリックすると、複数のプロセスをまとめて操作できます"
   },
   "ko-KR": {
     "processes.section.windows": "시스템 프로세스",
@@ -292,7 +298,8 @@
     "processes.diskUnavailable.start": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
     "processes.diskUnavailable.requests": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
     "processes.diskUnavailable.pending": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
-    "processes.diskUnavailable.unavailable": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다."
+    "processes.diskUnavailable.unavailable": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
+    "onboarding.tips.menu": "프로세스를 마우스 오른쪽 버튼으로 클릭하면 작업 끝내기, 우선 순위 변경, 효율성 모드 켜기 등을 할 수 있습니다. Ctrl 또는 Shift를 누른 채 클릭하면 여러 프로세스를 한 번에 처리할 수 있습니다"
   },
   "fr-FR": {
     "processes.section.windows": "Processus système",
@@ -333,7 +340,8 @@
     "processes.diskUnavailable.start": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
     "processes.diskUnavailable.requests": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
     "processes.diskUnavailable.pending": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
-    "processes.diskUnavailable.unavailable": "Linux ne montre l’utilisation du disque que pour vos propres programmes."
+    "processes.diskUnavailable.unavailable": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
+    "onboarding.tips.menu": "Faites un clic droit sur un processus pour le terminer, changer sa priorité ou activer le mode d’efficacité ; Ctrl + clic ou Maj + clic en sélectionne plusieurs pour agir sur tous à la fois"
   },
   "ru-RU": {
     "processes.section.windows": "Системные процессы",
@@ -374,7 +382,8 @@
     "processes.diskUnavailable.start": "Linux показывает работу с диском только для ваших программ.",
     "processes.diskUnavailable.requests": "Linux показывает работу с диском только для ваших программ.",
     "processes.diskUnavailable.pending": "Linux показывает работу с диском только для ваших программ.",
-    "processes.diskUnavailable.unavailable": "Linux показывает работу с диском только для ваших программ."
+    "processes.diskUnavailable.unavailable": "Linux показывает работу с диском только для ваших программ.",
+    "onboarding.tips.menu": "Щёлкните процесс правой кнопкой, чтобы завершить его, изменить приоритет или включить режим эффективности; Ctrl + щелчок или Shift + щелчок выбирает несколько процессов сразу"
   },
   "tr-TR": {
     "processes.section.windows": "Sistem işlemleri",
@@ -415,7 +424,8 @@
     "processes.diskUnavailable.start": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
     "processes.diskUnavailable.requests": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
     "processes.diskUnavailable.pending": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
-    "processes.diskUnavailable.unavailable": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir."
+    "processes.diskUnavailable.unavailable": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
+    "onboarding.tips.menu": "Bir işlemi sonlandırmak, önceliğini değiştirmek veya verimlilik modunu açmak için ona sağ tıklayın; Ctrl + tıklama veya Shift + tıklama, aynı anda işlem yapmak için birkaç tane seçer"
   },
   "pt-BR": {
     "processes.section.windows": "Processos do sistema",
@@ -456,7 +466,8 @@
     "processes.diskUnavailable.start": "O Linux mostra o uso de disco apenas dos seus programas.",
     "processes.diskUnavailable.requests": "O Linux mostra o uso de disco apenas dos seus programas.",
     "processes.diskUnavailable.pending": "O Linux mostra o uso de disco apenas dos seus programas.",
-    "processes.diskUnavailable.unavailable": "O Linux mostra o uso de disco apenas dos seus programas."
+    "processes.diskUnavailable.unavailable": "O Linux mostra o uso de disco apenas dos seus programas.",
+    "onboarding.tips.menu": "Clique com o botão direito em um processo para finalizá-lo, alterar a prioridade ou ativar o Modo de eficiência; segure Ctrl ou Shift ao clicar para selecionar vários processos e aplicar ações a todos de uma vez"
   },
   "it-IT": {
     "processes.section.windows": "Processi di sistema",
@@ -497,7 +508,8 @@
     "processes.diskUnavailable.start": "Linux mostra l’uso del disco solo per i tuoi programmi.",
     "processes.diskUnavailable.requests": "Linux mostra l’uso del disco solo per i tuoi programmi.",
     "processes.diskUnavailable.pending": "Linux mostra l’uso del disco solo per i tuoi programmi.",
-    "processes.diskUnavailable.unavailable": "Linux mostra l’uso del disco solo per i tuoi programmi."
+    "processes.diskUnavailable.unavailable": "Linux mostra l’uso del disco solo per i tuoi programmi.",
+    "onboarding.tips.menu": "Fare clic destro su un processo per terminarlo, cambiarne la priorità o attivare la modalità efficienza; Ctrl + clic o Shift + clic ne seleziona diversi per agire su tutti insieme"
   },
   "he-IL": {
     "processes.section.windows": "תהליכי מערכת",
@@ -538,7 +550,8 @@
     "processes.diskUnavailable.start": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
     "processes.diskUnavailable.requests": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
     "processes.diskUnavailable.pending": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
-    "processes.diskUnavailable.unavailable": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך."
+    "processes.diskUnavailable.unavailable": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
+    "onboarding.tips.menu": "לחיצה ימנית על תהליך מאפשרת לסיים אותו, לשנות את העדיפות שלו או להפעיל מצב יעילות; Ctrl + לחיצה או Shift + לחיצה בוחרים כמה תהליכים לפעולה משותפת"
   },
   "uk-UA": {
     "processes.section.windows": "Системні процеси",
@@ -579,7 +592,8 @@
     "processes.diskUnavailable.start": "Linux показує роботу з диском лише для ваших програм.",
     "processes.diskUnavailable.requests": "Linux показує роботу з диском лише для ваших програм.",
     "processes.diskUnavailable.pending": "Linux показує роботу з диском лише для ваших програм.",
-    "processes.diskUnavailable.unavailable": "Linux показує роботу з диском лише для ваших програм."
+    "processes.diskUnavailable.unavailable": "Linux показує роботу з диском лише для ваших програм.",
+    "onboarding.tips.menu": "Натисніть правою кнопкою миші на процесі, щоб завершити його, змінити пріоритет або ввімкнути режим ефективності. Ctrl + клацання або Shift + клацання вибирає кілька процесів для одночасних дій"
   },
   "ar-SA": {
     "processes.section.windows": "عمليات النظام",
@@ -620,6 +634,7 @@
     "processes.diskUnavailable.start": "يعرض Linux استخدام القرص لبرامجك فقط.",
     "processes.diskUnavailable.requests": "يعرض Linux استخدام القرص لبرامجك فقط.",
     "processes.diskUnavailable.pending": "يعرض Linux استخدام القرص لبرامجك فقط.",
-    "processes.diskUnavailable.unavailable": "يعرض Linux استخدام القرص لبرامجك فقط."
+    "processes.diskUnavailable.unavailable": "يعرض Linux استخدام القرص لبرامجك فقط.",
+    "onboarding.tips.menu": "انقر بزر الماوس الأيمن فوق عملية لإنهائها أو تغيير أولويتها أو تشغيل وضع الكفاءة؛ انقر مع Ctrl أو Shift لتحديد عدة عمليات والتصرف فيها دفعة واحدة"
   }
 }

@@ -1,7 +1,7 @@
 //! Linux `systemd` service listing and control via `systemctl`.
 
-use std::collections::HashMap;
-use std::process::Command;
+use std::collections::{HashMap, HashSet};
+use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -180,6 +180,75 @@ fn parse_list_units(
     services
 }
 
+/// Where unit files are, the first one found counting.
+const UNIT_FOLDERS: [&str; 5] = [
+    "/etc/systemd/system",
+    "/run/systemd/system",
+    "/usr/local/lib/systemd/system",
+    "/usr/lib/systemd/system",
+    "/lib/systemd/system",
+];
+
+/// A unit's file and what it calls itself. None for a masked one, which is a
+/// link to nothing.
+fn unit_file(unit: &str) -> Option<(Arc<str>, Option<String>)> {
+    let (path, text) = UNIT_FOLDERS.iter().find_map(|folder| {
+        let path = format!("{folder}/{unit}");
+        std::fs::read_to_string(&path).ok().map(|text| (path, text))
+    })?;
+    if text.trim().is_empty() {
+        return None;
+    }
+    let description = text
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("Description="))
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty());
+    Some((Arc::from(path), description))
+}
+
+/// Adds the installed services systemd does not list: it forgets one soon
+/// after it stops, which could then not be started again here. Those that
+/// are only started by others appear once they were seen (`seen`).
+fn add_unlisted(
+    services: &mut Vec<ServiceInfo>,
+    start_types: &StartTypes,
+    seen: &[ServiceInfo],
+    unit_file: impl Fn(&str) -> Option<(Arc<str>, Option<String>)>,
+) {
+    let listed: HashSet<String> = services.iter().map(|s| s.name.clone()).collect();
+    for (unit, start_type) in start_types {
+        let Some(name) = unit.strip_suffix(".service") else {
+            continue;
+        };
+        // A template (`name@`) is no service by itself.
+        if name.ends_with('@') || listed.contains(name) {
+            continue;
+        }
+        if *start_type == "manual" && !seen.iter().any(|s| s.name == name) {
+            continue;
+        }
+        let Some((path, description)) = unit_file(unit) else {
+            continue;
+        };
+        services.push(ServiceInfo {
+            name: name.to_owned(),
+            display_name: description.clone().unwrap_or_else(|| name.to_owned()),
+            description: description.map(Arc::from),
+            state: "stopped",
+            start_type: Some(start_type),
+            pending_start_type: None,
+            registry_start_type_allowed: false,
+            pid: 0,
+            path: Some(path),
+            account: None,
+            can_stop: false,
+            shared: false,
+        });
+    }
+    services.sort_by_cached_key(|s| s.name.to_lowercase());
+}
+
 /// The start types last read, and when.
 static START_TYPES: Mutex<Option<(Instant, Arc<StartTypes>)>> = Mutex::new(None);
 /// They change rarely, while systemd reads every unit file on disk to tell
@@ -242,7 +311,9 @@ fn still_stands(last: &Listed, changed: Option<SystemTime>) -> bool {
 
 /// Has the next `list` read everything again, after a change made here.
 fn forget_listed() {
-    *LISTED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    if let Some(last) = &mut *LISTED.lock().unwrap_or_else(|e| e.into_inner()) {
+        last.changed = None;
+    }
     *START_TYPES.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
@@ -258,7 +329,8 @@ pub fn list() -> Result<Vec<ServiceInfo>, ActionError> {
     if let Some(last) = last.as_ref().filter(|last| still_stands(last, changed)) {
         return Ok(last.services.clone());
     }
-    let services = read_services()?;
+    let seen = last.take().map_or_else(Vec::new, |last| last.services);
+    let services = read_services(&seen)?;
     *last = Some(Listed {
         at: Instant::now(),
         changed,
@@ -267,7 +339,7 @@ pub fn list() -> Result<Vec<ServiceInfo>, ActionError> {
     Ok(services)
 }
 
-fn read_services() -> Result<Vec<ServiceInfo>, ActionError> {
+fn read_services(seen: &[ServiceInfo]) -> Result<Vec<ServiceInfo>, ActionError> {
     let units_out = Command::new("systemctl")
         .args([
             "list-units",
@@ -320,12 +392,16 @@ fn read_services() -> Result<Vec<ServiceInfo>, ActionError> {
         HashMap::new()
     };
 
-    Ok(parse_list_units(&units_stdout, &start_types, &show_meta))
+    let mut services = parse_list_units(&units_stdout, &start_types, &show_meta);
+    add_unlisted(&mut services, &start_types, seen, unit_file);
+    Ok(services)
 }
 
 fn run_systemctl(args: &[&str]) -> Result<(), ActionError> {
     let out = Command::new("systemctl")
         .args(args)
+        // From a terminal it would ask for the password there.
+        .stdin(Stdio::null())
         .output()
         .map_err(|_| ActionError::Failed)?;
 
@@ -352,7 +428,15 @@ fn run_systemctl_with_elevation(verb: &str, unit: &str) -> Result<(), ActionErro
         Err(ActionError::AccessDenied) => {
             let has_gui = std::env::var_os("DISPLAY").is_some()
                 || std::env::var_os("WAYLAND_DISPLAY").is_some();
-            if !has_gui || !std::path::Path::new("/usr/bin/pkexec").is_file() {
+            if !has_gui {
+                return Err(ActionError::AccessDenied);
+            }
+            // The desktop asks for the password and names the service.
+            if matches!(verb, "start" | "stop" | "restart") {
+                return run_systemctl(&[verb, unit]);
+            }
+            // Asks once, where systemctl would for each of its steps.
+            if !std::path::Path::new("/usr/bin/pkexec").is_file() {
                 return Err(ActionError::AccessDenied);
             }
             let output = Command::new("/usr/bin/pkexec")
@@ -467,6 +551,39 @@ User=root
         assert_eq!(cups.start_type, Some("disabled"));
         assert_eq!(cups.pid, 0);
         assert!(!cups.can_stop);
+    }
+
+    #[test]
+    fn a_stopped_service_stays_in_the_list() {
+        let types = parse_unit_files(
+            "upower.service disabled enabled\nssh.service enabled enabled\n\
+             seen.service static -\nhelper.service static -\n\
+             getty@.service enabled enabled\ngone.service masked enabled\n",
+        );
+        let file = |unit: &str| {
+            (unit != "gone.service").then(|| (Arc::from(unit), Some(format!("About {unit}"))))
+        };
+        let seen = parse_list_units(
+            "seen.service loaded active running Seen\n",
+            &types,
+            &HashMap::new(),
+        );
+        let mut services = parse_list_units(
+            "ssh.service loaded active running SSH\n",
+            &types,
+            &HashMap::new(),
+        );
+        add_unlisted(&mut services, &types, &seen, file);
+        let names: Vec<_> = services.iter().map(|s| (&*s.name, s.state)).collect();
+        assert_eq!(
+            names,
+            [
+                ("seen", "stopped"),
+                ("ssh", "running"),
+                ("upower", "stopped")
+            ]
+        );
+        assert_eq!(services[2].display_name, "About upower.service");
     }
 
     #[test]
