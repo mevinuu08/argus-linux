@@ -40,7 +40,9 @@
     "details.noAccess": "Linux 上不可用",
     "processes.diskUnavailable.update": "Linux 只允许读取您自己程序的磁盘用量。",
     "processes.diskUnavailable.start": "Linux 只允许读取您自己程序的磁盘用量。",
-    "processes.diskUnavailable.requests": "Linux 只允许读取您自己程序的磁盘用量。"
+    "processes.diskUnavailable.requests": "Linux 只允许读取您自己程序的磁盘用量。",
+    "processes.diskUnavailable.pending": "Linux 只允许读取您自己程序的磁盘用量。",
+    "processes.diskUnavailable.unavailable": "Linux 只允许读取您自己程序的磁盘用量。"
   },
   "zh-TW": {
     "processes.section.windows": "系統處理程序",
@@ -79,7 +81,9 @@
     "details.noAccess": "Linux 上無法使用",
     "processes.diskUnavailable.update": "Linux 只允許讀取您自己程式的磁碟用量。",
     "processes.diskUnavailable.start": "Linux 只允許讀取您自己程式的磁碟用量。",
-    "processes.diskUnavailable.requests": "Linux 只允許讀取您自己程式的磁碟用量。"
+    "processes.diskUnavailable.requests": "Linux 只允許讀取您自己程式的磁碟用量。",
+    "processes.diskUnavailable.pending": "Linux 只允許讀取您自己程式的磁碟用量。",
+    "processes.diskUnavailable.unavailable": "Linux 只允許讀取您自己程式的磁碟用量。"
   },
   "en-US": {
     "processes.section.windows": "System processes",
@@ -122,7 +126,9 @@
     "details.noAccess": "Not available on Linux",
     "processes.diskUnavailable.update": "Linux shows disk use only for your own programs.",
     "processes.diskUnavailable.start": "Linux shows disk use only for your own programs.",
-    "processes.diskUnavailable.requests": "Linux shows disk use only for your own programs."
+    "processes.diskUnavailable.requests": "Linux shows disk use only for your own programs.",
+    "processes.diskUnavailable.pending": "Linux shows disk use only for your own programs.",
+    "processes.diskUnavailable.unavailable": "Linux shows disk use only for your own programs."
   },
   "es-ES": {
     "processes.section.windows": "Procesos del sistema",
@@ -161,7 +167,9 @@
     "details.noAccess": "No disponible en Linux",
     "processes.diskUnavailable.update": "Linux solo muestra el uso de disco de tus propios programas.",
     "processes.diskUnavailable.start": "Linux solo muestra el uso de disco de tus propios programas.",
-    "processes.diskUnavailable.requests": "Linux solo muestra el uso de disco de tus propios programas."
+    "processes.diskUnavailable.requests": "Linux solo muestra el uso de disco de tus propios programas.",
+    "processes.diskUnavailable.pending": "Linux solo muestra el uso de disco de tus propios programas.",
+    "processes.diskUnavailable.unavailable": "Linux solo muestra el uso de disco de tus propios programas."
   },
   "de-DE": {
     "processes.section.windows": "Systemprozesse",
@@ -200,7 +208,9 @@
     "details.noAccess": "Unter Linux nicht verfügbar",
     "processes.diskUnavailable.update": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
     "processes.diskUnavailable.start": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
-    "processes.diskUnavailable.requests": "Linux zeigt die Datenträgernutzung nur für eigene Programme."
+    "processes.diskUnavailable.requests": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
+    "processes.diskUnavailable.pending": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
+    "processes.diskUnavailable.unavailable": "Linux zeigt die Datenträgernutzung nur für eigene Programme."
   },
   "ja-JP": {
     "processes.section.windows": "システム プロセス",
@@ -239,7 +249,9 @@
     "details.noAccess": "Linux では利用できません",
     "processes.diskUnavailable.update": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
     "processes.diskUnavailable.start": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
-    "processes.diskUnavailable.requests": "Linux では自分のプログラムのディスク使用量のみ表示されます。"
+    "processes.diskUnavailable.requests": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
+    "processes.diskUnavailable.pending": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
+    "processes.diskUnavailable.unavailable": "Linux では自分のプログラムのディスク使用量のみ表示されます。"
   },
   "ko-KR": {
     "processes.section.windows": "시스템 프로세스",
@@ -278,7 +290,9 @@
     "details.noAccess": "Linux에서는 사용할 수 없음",
     "processes.diskUnavailable.update": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
     "processes.diskUnavailable.start": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
-    "processes.diskUnavailable.requests": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다."
+    "processes.diskUnavailable.requests": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
+    "processes.diskUnavailable.pending": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
+    "processes.diskUnavailable.unavailable": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다."
   },
   "fr-FR": {
     "processes.section.windows": "Processus système",
@@ -317,7 +331,9 @@
     "details.noAccess": "Non disponible sous Linux",
     "processes.diskUnavailable.update": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
     "processes.diskUnavailable.start": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
-    "processes.diskUnavailable.requests": "Linux ne montre l’utilisation du disque que pour vos propres programmes."
+    "processes.diskUnavailable.requests": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
+    "processes.diskUnavailable.pending": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
+    "processes.diskUnavailable.unavailable": "Linux ne montre l’utilisation du disque que pour vos propres programmes."
   },
   "ru-RU": {
     "processes.section.windows": "Системные процессы",
@@ -356,7 +372,9 @@
     "details.noAccess": "Недоступно в Linux",
     "processes.diskUnavailable.update": "Linux показывает работу с диском только для ваших программ.",
     "processes.diskUnavailable.start": "Linux показывает работу с диском только для ваших программ.",
-    "processes.diskUnavailable.requests": "Linux показывает работу с диском только для ваших программ."
+    "processes.diskUnavailable.requests": "Linux показывает работу с диском только для ваших программ.",
+    "processes.diskUnavailable.pending": "Linux показывает работу с диском только для ваших программ.",
+    "processes.diskUnavailable.unavailable": "Linux показывает работу с диском только для ваших программ."
   },
   "tr-TR": {
     "processes.section.windows": "Sistem işlemleri",
@@ -395,7 +413,9 @@
     "details.noAccess": "Linux'ta kullanılamaz",
     "processes.diskUnavailable.update": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
     "processes.diskUnavailable.start": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
-    "processes.diskUnavailable.requests": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir."
+    "processes.diskUnavailable.requests": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
+    "processes.diskUnavailable.pending": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
+    "processes.diskUnavailable.unavailable": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir."
   },
   "pt-BR": {
     "processes.section.windows": "Processos do sistema",
@@ -434,7 +454,9 @@
     "details.noAccess": "Não disponível no Linux",
     "processes.diskUnavailable.update": "O Linux mostra o uso de disco apenas dos seus programas.",
     "processes.diskUnavailable.start": "O Linux mostra o uso de disco apenas dos seus programas.",
-    "processes.diskUnavailable.requests": "O Linux mostra o uso de disco apenas dos seus programas."
+    "processes.diskUnavailable.requests": "O Linux mostra o uso de disco apenas dos seus programas.",
+    "processes.diskUnavailable.pending": "O Linux mostra o uso de disco apenas dos seus programas.",
+    "processes.diskUnavailable.unavailable": "O Linux mostra o uso de disco apenas dos seus programas."
   },
   "it-IT": {
     "processes.section.windows": "Processi di sistema",
@@ -473,7 +495,9 @@
     "details.noAccess": "Non disponibile su Linux",
     "processes.diskUnavailable.update": "Linux mostra l’uso del disco solo per i tuoi programmi.",
     "processes.diskUnavailable.start": "Linux mostra l’uso del disco solo per i tuoi programmi.",
-    "processes.diskUnavailable.requests": "Linux mostra l’uso del disco solo per i tuoi programmi."
+    "processes.diskUnavailable.requests": "Linux mostra l’uso del disco solo per i tuoi programmi.",
+    "processes.diskUnavailable.pending": "Linux mostra l’uso del disco solo per i tuoi programmi.",
+    "processes.diskUnavailable.unavailable": "Linux mostra l’uso del disco solo per i tuoi programmi."
   },
   "he-IL": {
     "processes.section.windows": "תהליכי מערכת",
@@ -512,7 +536,9 @@
     "details.noAccess": "לא זמין ב‑Linux",
     "processes.diskUnavailable.update": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
     "processes.diskUnavailable.start": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
-    "processes.diskUnavailable.requests": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך."
+    "processes.diskUnavailable.requests": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
+    "processes.diskUnavailable.pending": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
+    "processes.diskUnavailable.unavailable": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך."
   },
   "uk-UA": {
     "processes.section.windows": "Системні процеси",
@@ -551,7 +577,9 @@
     "details.noAccess": "Недоступно в Linux",
     "processes.diskUnavailable.update": "Linux показує роботу з диском лише для ваших програм.",
     "processes.diskUnavailable.start": "Linux показує роботу з диском лише для ваших програм.",
-    "processes.diskUnavailable.requests": "Linux показує роботу з диском лише для ваших програм."
+    "processes.diskUnavailable.requests": "Linux показує роботу з диском лише для ваших програм.",
+    "processes.diskUnavailable.pending": "Linux показує роботу з диском лише для ваших програм.",
+    "processes.diskUnavailable.unavailable": "Linux показує роботу з диском лише для ваших програм."
   },
   "ar-SA": {
     "processes.section.windows": "عمليات النظام",
@@ -590,6 +618,8 @@
     "details.noAccess": "غير متاح على Linux",
     "processes.diskUnavailable.update": "يعرض Linux استخدام القرص لبرامجك فقط.",
     "processes.diskUnavailable.start": "يعرض Linux استخدام القرص لبرامجك فقط.",
-    "processes.diskUnavailable.requests": "يعرض Linux استخدام القرص لبرامجك فقط."
+    "processes.diskUnavailable.requests": "يعرض Linux استخدام القرص لبرامجك فقط.",
+    "processes.diskUnavailable.pending": "يعرض Linux استخدام القرص لبرامجك فقط.",
+    "processes.diskUnavailable.unavailable": "يعرض Linux استخدام القرص لبرامجك فقط."
   }
 }

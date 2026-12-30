@@ -1214,7 +1214,35 @@ impl Render for DesktopRoot {
             .child(self.charts.clone())
             .child(self.hundred.clone())
             .child(self.scrim.clone())
+            .children(cfg!(target_os = "linux").then(pointer_leaves))
     }
+}
+
+/// On Linux GPUI keeps the pointer where it was last seen when it leaves the
+/// window at speed: what it was over stays lit, and a list under it keeps its
+/// sorting paused. Moves it out of everything. A drag goes on outside.
+fn pointer_leaves() -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        |_, _, window, _| {
+            window.on_mouse_event(|event: &MouseExitEvent, phase, window, cx| {
+                if phase != DispatchPhase::Bubble || event.pressed_button.is_some() {
+                    return;
+                }
+                let modifiers = event.modifiers;
+                window.defer(cx, move |window, cx| {
+                    let outside = MouseMoveEvent {
+                        position: point(px(-1.), px(-1.)),
+                        pressed_button: None,
+                        modifiers,
+                    };
+                    window.dispatch_event(PlatformInput::MouseMove(outside), cx);
+                });
+            });
+        },
+    )
+    .absolute()
+    .size_0()
 }
 
 #[cfg(test)]

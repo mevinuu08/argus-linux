@@ -10,6 +10,8 @@
 
 </div>
 
+![Argus on the GNOME desktop: the list of running programs with graphs above it](../packaging/linux/screenshot.png)
+
 This is an early version made by [@mevinuu08](https://github.com/mevinuu08). The Argus project neither makes nor supports it, so please report Linux problems here and not there.
 
 ## Install

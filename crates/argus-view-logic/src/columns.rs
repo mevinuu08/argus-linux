@@ -409,6 +409,8 @@ impl ProcessColumn {
         // Linux keeps all of these in one file, closed to other users.
         if cfg!(target_os = "linux")
             && p.disk_read.is_none()
+            && p.io_read + p.io_write + p.io_other == 0
+            && p.counters.io_read_total + p.counters.io_write_total == 0
             && matches!(
                 self,
                 Self::Io
