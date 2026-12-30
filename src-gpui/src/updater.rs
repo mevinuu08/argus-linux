@@ -202,7 +202,11 @@ pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool) 
         .as_str()
         .unwrap_or_default()
         .is_empty();
-    let disabled = disabled_reason(cfg!(debug_assertions), key_empty, settings_unread);
+    let disabled = if cfg!(not(windows)) {
+        Some("In-app updates are managed via Linux packages (apt/.deb) or GitHub Releases.".into())
+    } else {
+        disabled_reason(cfg!(debug_assertions), key_empty, settings_unread)
+    };
     let status = UpdateStatus {
         state: if disabled.is_some() {
             UpdatePhase::Disabled
@@ -1124,6 +1128,7 @@ impl Failure {
     }
 
     /// A Windows error's message is in the system's language; its code is not.
+    #[cfg(windows)]
     fn system(e: &windows::core::Error) -> Self {
         let code = e.code().0 as u32;
         Self::Other {
@@ -1133,10 +1138,19 @@ impl Failure {
     }
 }
 
+#[cfg(not(windows))]
+fn launch(_app: &Host, _ready: &Ready) -> Failure {
+    Failure::Other {
+        logged: "in-app installer launch unsupported on Linux".into(),
+        shown: "In-app installer updates are not yet supported on Linux.".into(),
+    }
+}
+
 /// Checks the kept installer once more and runs it as earlier releases did:
 /// passive, in update mode, relaunching Argus as the user with our own
 /// arguments (the current ones may carry a one-time task manager handshake).
 /// Exits the process when the installer started.
+#[cfg(windows)]
 fn launch(app: &Host, ready: &Ready) -> Failure {
     use std::io::Read;
     use std::os::windows::fs::OpenOptionsExt;
@@ -1424,11 +1438,14 @@ mod tests {
             panic!("an io error is another failure");
         };
         assert_eq!(logged, "access denied (os error 5)");
-        let e = windows::core::Error::from_hresult(windows::core::HRESULT(0x8007_0002_u32 as i32));
-        let Failure::Other { logged, .. } = Failure::system(&e) else {
-            panic!("a Windows error is another failure");
-        };
-        assert_eq!(logged, "not found (os error 2)");
+        #[cfg(target_os = "windows")]
+        {
+            let e = windows::core::Error::from_hresult(windows::core::HRESULT(0x8007_0002_u32 as i32));
+            let Failure::Other { logged, .. } = Failure::system(&e) else {
+                panic!("a Windows error is another failure");
+            };
+            assert_eq!(logged, "not found (os error 2)");
+        }
     }
 
     fn ready(version: &str) -> Inner {

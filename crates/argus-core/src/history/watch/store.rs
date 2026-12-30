@@ -67,10 +67,34 @@ fn open_with_share(opts: &mut OpenOptions, mode: u32, path: &Path) -> std::io::R
     {
         use std::os::windows::fs::OpenOptionsExt;
         opts.share_mode(mode);
+        opts.open(path)
     }
-    #[cfg(not(windows))]
-    let _ = mode;
-    opts.open(path)
+    #[cfg(unix)]
+    {
+        use std::os::fd::AsRawFd;
+        let file = opts.open(path)?;
+        if mode == 1 {
+            let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+            if rc != 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+        }
+        Ok(file)
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        let _ = mode;
+        opts.open(path)
+    }
+}
+
+/// Whether another process has the file open for writing.
+fn held_elsewhere(error: &std::io::Error) -> bool {
+    if cfg!(windows) {
+        error.raw_os_error() == Some(32) // ERROR_SHARING_VIOLATION
+    } else {
+        error.kind() == std::io::ErrorKind::WouldBlock
+    }
 }
 
 pub const FILE_NAME: &str = "program-watch.v2.bin";
@@ -500,6 +524,14 @@ impl Store {
     pub(super) fn delete_saved_dir(dir: &Path) -> Result<(), WatchError> {
         let _guard = OPEN.lock().unwrap_or_else(|e| e.into_inner());
         for name in [UPGRADE_TMP_NAME, FILE_NAME, LEGACY_FILE_NAME] {
+            // Unix would remove a file from under the process writing it.
+            #[cfg(unix)]
+            if let Err(e) =
+                open_with_share(OpenOptions::new().read(true).write(true), 1, &dir.join(name))
+                && held_elsewhere(&e)
+            {
+                return Err(WatchError::Storage);
+            }
             match std::fs::remove_file(dir.join(name)) {
                 Ok(()) => {}
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -535,7 +567,7 @@ impl Store {
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-                Err(e) if e.raw_os_error() == Some(32) => {
+                Err(e) if held_elsewhere(&e) => {
                     if v1_path.try_exists().unwrap_or(false)
                         && Self::read_only(&v2_path, now).is_ok()
                     {
@@ -560,7 +592,7 @@ impl Store {
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
                 Err(e)
-                    if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(32) =>
+                    if e.kind() == std::io::ErrorKind::NotFound || held_elsewhere(&e) =>
                 {
                     Ok(())
                 }

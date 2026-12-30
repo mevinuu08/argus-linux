@@ -16,6 +16,7 @@ mod minute_merge;
 mod reader_robustness;
 mod reader_shortcuts;
 mod recorded_frames;
+#[cfg(windows)]
 mod retention;
 mod size_limits;
 mod storage;

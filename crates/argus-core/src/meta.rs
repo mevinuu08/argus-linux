@@ -5,9 +5,9 @@
 pub(crate) mod icons;
 
 use std::collections::{HashMap, HashSet};
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use std::sync::Weak;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use std::sync::mpsc::Receiver;
 use std::sync::mpsc::{self, SyncSender};
 use std::sync::{Arc, Mutex, RwLock};
@@ -51,7 +51,7 @@ pub struct FileMeta {
     /// Stable icon ID, served to the UI as a PNG.
     pub icon: Option<u32>,
     pub artwork: Option<Arc<crate::artwork::Artwork>>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     retries: u8,
     retry_at: Option<Instant>,
 }
@@ -104,7 +104,7 @@ struct Inner {
     pending_bytes: usize,
     /// IDs are never reused. A displayed snapshot pins its PNGs until replaced.
     icons: HashMap<u32, Arc<[u8]>>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     next_icon: u32,
     /// Icon ids by PNG content. Most executables show one of a few icons
     /// (the generic program icon above all), so each image is kept once.
@@ -166,6 +166,29 @@ impl MetaStore {
                 crate::diagnostics::warn("app name worker creation", crate::diagnostics::io(error))
             });
         store
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn new() -> Arc<Self> {
+        let (tx, rx) = mpsc::sync_channel(MAX_PENDING_PATHS);
+        let store = Arc::new(Self {
+            inner: RwLock::default(),
+            queue: tx,
+            last_sweep: Mutex::new(None),
+        });
+        let weak = Arc::downgrade(&store);
+        let _ = std::thread::Builder::new()
+            .name("argus-meta".into())
+            .spawn(move || linux_worker(weak, rx))
+            .inspect_err(|error| {
+                crate::diagnostics::warn("metadata worker creation", crate::diagnostics::io(error))
+            });
+        store
+    }
+
+    #[cfg(not(any(windows, target_os = "linux")))]
+    pub fn new() -> Arc<Self> {
+        Self::inactive()
     }
 
     /// Empty store without background resolver threads, for unit tests.
@@ -420,7 +443,7 @@ impl MetaStore {
         }
     }
 
-    #[cfg(all(windows, test))]
+    #[cfg(any(windows, target_os = "linux"))]
     fn insert(
         &self,
         path: &str,
@@ -431,7 +454,7 @@ impl MetaStore {
         self.insert_file(path, version, icon_png, system_root, None, false);
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn intern(&self, png: Vec<u8>) -> Option<crate::artwork::Image> {
         let mut inner = self.inner.write().unwrap();
         if let Some((bytes, &id)) = inner.icon_ids.get_key_value(png.as_slice()) {
@@ -448,7 +471,7 @@ impl MetaStore {
         Some(crate::artwork::Image { id, _png: bytes })
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn insert_file(
         &self,
         path: &str,
@@ -521,7 +544,7 @@ impl MetaStore {
     }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn retry_deadline(attempt: u8) -> Option<Instant> {
     [3, 30, 180]
         .get(attempt as usize)
@@ -553,6 +576,18 @@ pub(crate) fn is_remote_path(path: &str) -> bool {
         return unsafe { GetDriveTypeW(PCWSTR(root.as_ptr())) } == DRIVE_REMOTE;
     }
     false
+}
+
+#[cfg(target_os = "linux")]
+fn linux_worker(store: Weak<MetaStore>, rx: Receiver<String>) {
+    let mut index = crate::linux::icons::LinuxIconIndex::build();
+    while let Ok(path) = rx.recv() {
+        let (version, icon) = index.resolve(&path);
+        match store.upgrade() {
+            Some(store) => store.insert(&path, version, icon, ""),
+            None => return,
+        }
+    }
 }
 
 #[cfg(windows)]

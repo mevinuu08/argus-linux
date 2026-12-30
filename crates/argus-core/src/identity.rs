@@ -28,6 +28,12 @@ impl NtBirthTicks {
     pub const fn to_birth_ms(self) -> ProcessBirthMs {
         ProcessBirthMs(ticks_to_unix_ms(self.0))
     }
+
+    /// The same moment for a system that counts from the Unix epoch.
+    #[cfg(target_os = "linux")]
+    pub(crate) const fn from_birth_ms(birth: ProcessBirthMs) -> Self {
+        Self(birth.0 * 10_000 + EPOCH_DIFF_100NS)
+    }
 }
 
 /// A strictly positive (`> 0`) Unix-millisecond birth timestamp identifying a

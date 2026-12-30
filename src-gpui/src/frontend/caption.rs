@@ -54,25 +54,29 @@ impl Desktop {
                     .w_0()
                     .flex_grow(1.)
                     .min_w_0()
-                    .window_control_area(WindowControlArea::Drag)
+                    .when(show_caption, |el| {
+                        el.window_control_area(WindowControlArea::Drag)
+                    })
                     .child(content),
             )
-            .child(
-                div()
-                    .h_full()
-                    .flex_shrink_0()
-                    .flex()
-                    .flex_col()
-                    // Keep the glyphs above the same dim that covers the page
-                    // and the transparent space between the caption buttons.
-                    .child(deferred(self.caption_buttons(window, cx)))
-                    .child(
-                        div()
-                            .w_full()
-                            .flex_grow(1.)
-                            .window_control_area(WindowControlArea::Drag),
-                    ),
-            )
+            .when(show_caption, |row| {
+                row.child(
+                    div()
+                        .h_full()
+                        .flex_shrink_0()
+                        .flex()
+                        .flex_col()
+                        // Keep the glyphs above the same dim that covers the page
+                        // and the transparent space between the caption buttons.
+                        .child(deferred(self.caption_buttons(window, cx)))
+                        .child(
+                            div()
+                                .w_full()
+                                .flex_grow(1.)
+                                .window_control_area(WindowControlArea::Drag),
+                        ),
+                )
+            })
     }
 
     /// Keep on top, minimize, maximize (restore while maximized) and close.
@@ -111,6 +115,46 @@ impl Desktop {
                     cx,
                 )
             }));
+        let min_btn = native(
+            "minimize",
+            WindowControlArea::Min,
+            IconName::WindowMinimize,
+            plain,
+        );
+        let max_btn = if window.is_maximized() {
+            native(
+                "restore",
+                WindowControlArea::Max,
+                IconName::WindowRestore,
+                plain,
+            )
+        } else {
+            native(
+                "maximize",
+                WindowControlArea::Max,
+                IconName::WindowMaximize,
+                plain,
+            )
+        };
+        let close_btn = native(
+            "close",
+            WindowControlArea::Close,
+            IconName::WindowClose,
+            close,
+        );
+        #[cfg(not(windows))]
+        let min_btn = min_btn
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(|_, window, _| window.minimize_window());
+        #[cfg(not(windows))]
+        let max_btn = max_btn
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(|_, window, _| window.zoom_window());
+        #[cfg(not(windows))]
+        let close_btn = close_btn
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(|_, window, _| window.remove_window());
+
         div()
             .flex()
             .h(px(BUTTON_HEIGHT))

@@ -59,6 +59,8 @@ pub fn remove_directory(dir: &Path) -> io::Result<()> {
     super::watch::WatchRecorder::delete_saved(dir)
         .map_err(|_| io::Error::other("observation cleanup failed"))?;
     fs::remove_file(dir.join(MARKER))?;
+    #[cfg(unix)]
+    super::publication::remove_lock(dir);
     match fs::remove_dir(dir) {
         Err(e) if e.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(()),
         result => result,

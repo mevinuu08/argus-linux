@@ -16,6 +16,11 @@ pub fn application() -> Application {
     Application::with_platform(Rc::new(platform))
 }
 
+#[cfg(target_os = "linux")]
+pub fn application() -> Application {
+    Application::with_platform(gpui_platform_linux::current_platform(false))
+}
+
 /// Install the Kit root while returning the application's own entity once
 /// GPUI has completed the window request, including any platform error.
 pub fn open_window<V: Render>(

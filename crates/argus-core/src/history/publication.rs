@@ -38,11 +38,41 @@ fn lock_directory(dir: &Path) -> io::Result<fs::File> {
         .custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0)
         .open(path)
 }
-#[cfg(not(windows))]
+#[cfg(unix)]
+fn lock_directory(dir: &Path) -> io::Result<fs::File> {
+    use std::os::fd::AsRawFd;
+    let path = dir.join(".argus-history-maintenance.lock");
+    if let Ok(existing) = fs::symlink_metadata(&path)
+        && (!existing.file_type().is_file() || existing.len() != 0)
+    {
+        return Err(invalid());
+    }
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)?;
+    // The kernel drops the lock when the process ends, however it ends. The
+    // empty file stays: deleting it would let two processes lock two files.
+    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(file)
+}
+/// Removes the lock's file with the last records of a folder, unless it is in
+/// use. Windows removes it with its handle.
+#[cfg(unix)]
+pub(super) fn remove_lock(dir: &Path) {
+    if let Ok(_held) = lock_directory(dir) {
+        let _ = fs::remove_file(dir.join(".argus-history-maintenance.lock"));
+    }
+}
+#[cfg(not(any(windows, unix)))]
 fn lock_directory(_dir: &Path) -> io::Result<fs::File> {
     Err(io::Error::new(
         io::ErrorKind::Unsupported,
-        "history directory lease is only supported on Windows",
+        "history directory lease is only supported on Windows and Unix",
     ))
 }
 
@@ -168,6 +198,9 @@ pub(super) fn rename_file(source: &Path, destination: &Path, mode: RenameMode) -
     #[cfg(not(windows))]
     {
         match mode {
+            #[cfg(target_os = "linux")]
+            RenameMode::Exclusive => rename_new(source, destination),
+            #[cfg(not(target_os = "linux"))]
             RenameMode::Exclusive => {
                 fs::hard_link(source, destination)?;
                 fs::remove_file(source)
@@ -175,4 +208,32 @@ pub(super) fn rename_file(source: &Path, destination: &Path, mode: RenameMode) -
             RenameMode::Replace => fs::rename(source, destination),
         }
     }
+}
+
+/// Renames a file or folder, failing where the new name is taken.
+#[cfg(target_os = "linux")]
+fn rename_new(source: &Path, destination: &Path) -> io::Result<()> {
+    use std::os::unix::ffi::OsStrExt;
+    let c_path = |path: &Path| std::ffi::CString::new(path.as_os_str().as_bytes());
+    let (from, to) = (c_path(source)?, c_path(destination)?);
+    // SAFETY: two paths that live through the call, and plain integers.
+    let status = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            from.as_ptr(),
+            libc::AT_FDCWD,
+            to.as_ptr(),
+            libc::RENAME_NOREPLACE,
+        )
+    };
+    if status == 0 {
+        return Ok(());
+    }
+    let error = io::Error::last_os_error();
+    // Some network and FUSE file systems do not know the flag. Argus holds
+    // the folder's lock, so only a program of the user's could come between.
+    if error.raw_os_error() == Some(libc::EINVAL) && !destination.try_exists()? {
+        return fs::rename(source, destination);
+    }
+    Err(error)
 }

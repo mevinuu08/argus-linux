@@ -1,0 +1,75 @@
+# The community Linux version: tests, lints and packages for x86-64 and ARM64.
+# The Windows checks stay in check.yml.
+name: Linux
+
+on:
+  push:
+    branches: [linux, "linux-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  core:
+    name: Core tests (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-core-${{ matrix.arch }}
+          cache-on-failure: true
+      - name: Tests
+        run: |
+          rustup toolchain install "$(cat .rust-version)" --profile minimal --no-self-update
+          rustup default "$(cat .rust-version)"
+          cargo test --locked --no-fail-fast -p argus-core -p argus-view-logic -p argus-app -p argus-service
+
+  app:
+    name: Interface (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config clang lld libfontconfig1-dev \
+            libfreetype-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev \
+            libx11-xcb-dev libvulkan-dev libdbus-1-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-app-${{ matrix.arch }}
+          cache-on-failure: true
+      - name: Clippy
+        run: |
+          rustup toolchain install "$(cat .rust-version)" --profile minimal --component clippy --no-self-update
+          rustup default "$(cat .rust-version)"
+          cargo clippy --locked --message-format short -p argus

@@ -441,7 +441,7 @@ impl<T: LocalTrace> LocalNetwork<T> {
 
 pub struct CollectorWith<S, P, G, H> {
     system: S,
-    processes: P,
+    pub(crate) processes: P,
     leaks: LeakTracker,
     /// When each taskbar window that has not responded since stopped.
     hung_windows: crate::app_windows::HungWindows,

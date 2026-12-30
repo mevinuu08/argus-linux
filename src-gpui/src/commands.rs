@@ -81,11 +81,25 @@ impl ShellPort for HostShellPort<'_> {
     }
 
     fn open_services_console(&self) -> Result<(), String> {
-        std::process::Command::new("mmc.exe")
-            .arg("services.msc")
-            .spawn()
-            .map(|_| ())
-            .map_err(|e| os_message::io_error(&e))
+        #[cfg(windows)]
+        {
+            std::process::Command::new("mmc.exe")
+                .arg("services.msc")
+                .spawn()
+                .map(|_| ())
+                .map_err(|e| os_message::io_error(&e))
+        }
+        #[cfg(not(windows))]
+        {
+            std::process::Command::new("xdg-open")
+                .arg("/etc/systemd/system")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+                .map(|_| ())
+                .map_err(|e| os_message::io_error(&e))
+        }
     }
 
     fn pick_path(&self, folder: bool, task: Option<bool>) -> Option<String> {
@@ -143,7 +157,14 @@ impl ShellPort for HostShellPort<'_> {
     }
 
     fn windows_system_pointer_ignored(&self) -> bool {
-        gpui_kit::gpui::windows_system_pointer_ignored()
+        #[cfg(target_os = "windows")]
+        {
+            gpui_kit::gpui::windows_system_pointer_ignored()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            false
+        }
     }
 }
 
@@ -506,8 +527,12 @@ mod tests {
         use serde_json::json;
         use std::sync::{Arc, mpsc};
         let root = std::env::temp_dir().join(format!(
-            "argus-history-host-{:?}",
-            unsafe { windows::Win32::System::Com::CoCreateGuid() }.unwrap()
+            "argus-history-host-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
         ));
         let default = root.join("default");
         let other = root.join("other");

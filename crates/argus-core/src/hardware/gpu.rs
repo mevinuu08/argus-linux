@@ -85,6 +85,10 @@ pub enum GpuUtilSource {
     Windows,
     Process,
     Nvml,
+    /// The card's own driver (Linux).
+    Driver,
+    /// Nothing on this system says how busy the card is; `util` is no reading.
+    Unavailable,
 }
 
 impl GpuUtilSource {
@@ -93,6 +97,8 @@ impl GpuUtilSource {
             Self::Windows => "windows",
             Self::Process => "process",
             Self::Nvml => "nvml",
+            Self::Driver => "driver",
+            Self::Unavailable => "unavailable",
         }
     }
 }
@@ -1092,7 +1098,7 @@ fn describe(
     ))
 }
 
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 fn processor_graphics(vendor: Option<u32>, pci: Option<Pci>) -> bool {
     vendor == Some(0x8086) && pci == Some((0, 2, 0))
 }
@@ -1204,7 +1210,7 @@ fn engine_type_name(kind: DXGK_ENGINE_TYPE) -> &'static str {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
     use std::time::Duration;

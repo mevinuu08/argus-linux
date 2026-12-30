@@ -413,7 +413,7 @@ mod tests {
     #[test]
     fn a_day_cut_back_and_regrown_between_queries_is_read_again() {
         let (hist_a, proc_a) = recorded("index-regrow-a", DAY * DAY_MS + 3_600_000, 20);
-        let (hist_b, proc_b) = recorded("index-regrow-b", DAY * DAY_MS + 7_200_000, 40);
+        let (hist_b, proc_b) = recorded("index-regrow-b", DAY * DAY_MS + 7_200_000, 120);
         assert!(hist_b.len() > hist_a.len());
         let dir = temp_dir("index-regrow");
         let path = day_path(&dir, DAY);
