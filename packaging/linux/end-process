@@ -1,0 +1,19 @@
+#!/bin/sh
+# Ends or pauses programs of other users for Argus, after the system asked for
+# the password (dev.argus.taskmanager.policy). Arguments: the signal, then
+# `pid:start time` of each program. In `/proc/<pid>/stat` the start time is the
+# 20th field after the name, which ends with the last closing parenthesis; a
+# program that took over the number meanwhile has another one and is left alone.
+case $1 in
+  9 | 15 | 18 | 19) ;;
+  *) exit 2 ;;
+esac
+signal=$1; shift; missed=0
+for target; do
+  pid=${target%%:*}
+  stat=$(cat "/proc/$pid/stat" 2>/dev/null) || continue
+  set -f; set -- ${stat##*) }
+  [ "${20}" = "${target#*:}" ] || continue
+  kill -"$signal" "$pid" || missed=1
+done
+exit $missed

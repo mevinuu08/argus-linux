@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Argus for Linux (community version)</vendor>
+  <vendor_url>https://github.com/mevinuu08/argus-linux</vendor_url>
+  <icon_name>dev.argus.taskmanager</icon_name>
+  <action id="dev.argus.taskmanager.end-process">
+    <description>End or pause programs of other users</description>
+    <message>Your password is needed to end or pause a program that isn’t yours</message>
+    <message xml:lang="zh_CN">结束或暂停不属于您的程序需要输入密码</message>
+    <message xml:lang="zh_TW">結束或暫停不屬於您的程式需要輸入密碼</message>
+    <message xml:lang="es">Se necesita tu contraseña para finalizar o pausar un programa que no es tuyo</message>
+    <message xml:lang="de">Ihr Passwort wird benötigt, um ein fremdes Programm zu beenden oder anzuhalten</message>
+    <message xml:lang="ja">自分のものではないプログラムを終了または一時停止するには、パスワードが必要です</message>
+    <message xml:lang="ko">본인 소유가 아닌 프로그램을 끝내거나 일시 중지하려면 암호가 필요합니다</message>
+    <message xml:lang="fr">Votre mot de passe est nécessaire pour arrêter ou suspendre un programme qui n’est pas le vôtre</message>
+    <message xml:lang="ru">Чтобы завершить или приостановить чужую программу, нужен пароль</message>
+    <message xml:lang="tr">Size ait olmayan bir programı sonlandırmak veya duraklatmak için parolanız gerekiyor</message>
+    <message xml:lang="pt_BR">Sua senha é necessária para finalizar ou pausar um programa que não é seu</message>
+    <message xml:lang="it">Serve la password per terminare o sospendere un programma che non è tuo</message>
+    <message xml:lang="he">נדרשת הסיסמה שלך כדי לסיים או להשהות תוכנית שאינה שלך</message>
+    <message xml:lang="uk">Щоб завершити або призупинити чужу програму, потрібен пароль</message>
+    <message xml:lang="ar">كلمة المرور مطلوبة لإنهاء برنامج ليس لك أو إيقافه مؤقتًا</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/argus-linux/end-process</annotate>
+  </action>
+</policyconfig>

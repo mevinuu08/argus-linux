@@ -156,6 +156,7 @@ impl Desktop {
                 "settings.shortcuts.search",
                 "Ctrl+F",
             ),
+            #[cfg(windows)]
             (
                 "RunTaskIcon",
                 "tasks.title",

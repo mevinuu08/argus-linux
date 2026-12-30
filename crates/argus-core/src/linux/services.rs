@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::actions::ActionError;
 use crate::services::{ServiceAction, ServiceInfo, StartType};
@@ -45,7 +46,10 @@ fn validate_unit_name(name: &str) -> Result<String, ActionError> {
     }
 }
 
-fn parse_unit_files(stdout: &str) -> HashMap<String, &'static str> {
+/// The start type of each unit.
+type StartTypes = HashMap<String, &'static str>;
+
+fn parse_unit_files(stdout: &str) -> StartTypes {
     let mut map = HashMap::new();
     for line in stdout.lines() {
         let mut parts = line.split_whitespace();
@@ -176,12 +180,94 @@ fn parse_list_units(
     services
 }
 
+/// The start types last read, and when.
+static START_TYPES: Mutex<Option<(Instant, Arc<StartTypes>)>> = Mutex::new(None);
+/// They change rarely, while systemd reads every unit file on disk to tell
+/// them. A change made in Argus shows at once (`set_start_type`).
+const START_TYPES_FOR: Duration = Duration::from_secs(60);
+
+fn start_types() -> Arc<StartTypes> {
+    let mut last = START_TYPES.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((read, types)) = &*last
+        && read.elapsed() < START_TYPES_FOR
+    {
+        return Arc::clone(types);
+    }
+    let output = Command::new("systemctl")
+        .args([
+            "list-unit-files",
+            "--type=service",
+            "--no-pager",
+            "--no-legend",
+        ])
+        .output()
+        .ok()
+        .filter(|output| output.status.success());
+    let Some(output) = output else {
+        return Arc::default();
+    };
+    let types = Arc::new(parse_unit_files(&String::from_utf8_lossy(&output.stdout)));
+    *last = Some((Instant::now(), Arc::clone(&types)));
+    types
+}
+
+/// The services last read, and when.
+struct Listed {
+    at: Instant,
+    /// When a service last started or ended (`services_changed`).
+    changed: Option<SystemTime>,
+    services: Vec<ServiceInfo>,
+}
+
+static LISTED: Mutex<Option<Listed>> = Mutex::new(None);
+/// For what leaves no trace in the control groups, such as a new unit.
+const LISTED_FOR: Duration = Duration::from_secs(15);
+
+/// systemd makes a control group as a service starts and removes it as the
+/// service ends, which the folder that holds them keeps the time of.
+fn services_changed() -> Option<SystemTime> {
+    std::fs::metadata("/sys/fs/cgroup/system.slice")
+        .and_then(|folder| folder.modified())
+        .ok()
+}
+
+/// Whether the list still stands: nothing started or ended since, and
+/// nothing was about to.
+fn still_stands(last: &Listed, changed: Option<SystemTime>) -> bool {
+    changed.is_some()
+        && last.changed == changed
+        && last.at.elapsed() < LISTED_FOR
+        && !last.services.iter().any(|s| s.state.ends_with("Pending"))
+}
+
+/// Has the next `list` read everything again, after a change made here.
+fn forget_listed() {
+    *LISTED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    *START_TYPES.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
 pub fn list() -> Result<Vec<ServiceInfo>, ActionError> {
     // How systemd has programs tell (`sd_booted`). Under another service
     // manager, as in most containers, there are none to list.
     if !std::path::Path::new("/run/systemd/system").is_dir() {
         return Ok(Vec::new());
     }
+    // Read before the services: a change meanwhile has them read again.
+    let changed = services_changed();
+    let mut last = LISTED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(last) = last.as_ref().filter(|last| still_stands(last, changed)) {
+        return Ok(last.services.clone());
+    }
+    let services = read_services()?;
+    *last = Some(Listed {
+        at: Instant::now(),
+        changed,
+        services: services.clone(),
+    });
+    Ok(services)
+}
+
+fn read_services() -> Result<Vec<ServiceInfo>, ActionError> {
     let units_out = Command::new("systemctl")
         .args([
             "list-units",
@@ -198,21 +284,8 @@ pub fn list() -> Result<Vec<ServiceInfo>, ActionError> {
         return Err(ActionError::Failed);
     }
 
-    let files_out = Command::new("systemctl")
-        .args([
-            "list-unit-files",
-            "--type=service",
-            "--no-pager",
-            "--no-legend",
-        ])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-
     let units_stdout = String::from_utf8_lossy(&units_out.stdout);
-    let start_types = parse_unit_files(&files_out);
+    let start_types = start_types();
 
     // Collect running/active unit names to fetch MainPID, User, FragmentPath in one call.
     let active_units: Vec<&str> = units_stdout
@@ -312,7 +385,9 @@ pub fn control(name: &str, action: ServiceAction) -> Result<(), ActionError> {
         ServiceAction::Stop => "stop",
         ServiceAction::Restart => "restart",
     };
-    run_systemctl_with_elevation(verb, &unit)
+    let result = run_systemctl_with_elevation(verb, &unit);
+    forget_listed();
+    result
 }
 
 pub fn set_start_type(name: &str, start_type: StartType) -> Result<(), ActionError> {
@@ -321,12 +396,32 @@ pub fn set_start_type(name: &str, start_type: StartType) -> Result<(), ActionErr
         StartType::Auto | StartType::AutoDelayed => "enable",
         StartType::Manual | StartType::Disabled => "disable",
     };
-    run_systemctl_with_elevation(verb, &unit)
+    let result = run_systemctl_with_elevation(verb, &unit);
+    forget_listed();
+    result
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_list_is_read_again_once_a_service_starts_or_ends() {
+        let units = "a.service loaded active running A\n";
+        let mut listed = Listed {
+            at: Instant::now(),
+            changed: Some(SystemTime::UNIX_EPOCH),
+            services: parse_list_units(units, &HashMap::new(), &HashMap::new()),
+        };
+        assert!(still_stands(&listed, Some(SystemTime::UNIX_EPOCH)));
+        assert!(!still_stands(&listed, Some(SystemTime::now())));
+        // Without control groups nothing tells of a change.
+        listed.changed = None;
+        assert!(!still_stands(&listed, None));
+        listed.changed = Some(SystemTime::UNIX_EPOCH);
+        listed.services[0].state = "startPending";
+        assert!(!still_stands(&listed, Some(SystemTime::UNIX_EPOCH)));
+    }
 
     #[test]
     fn parses_systemctl_outputs_into_service_info() {

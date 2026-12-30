@@ -3,6 +3,7 @@
 // Writes THIRD-PARTY-NOTICES.txt; `--check` only reports whether it is current.
 // Needs the crate sources locally (any build or `cargo fetch` downloads them).
 // Usage: node scripts/notices.mjs [--check]
+//        node scripts/notices.mjs --linux <file>   for the Linux program of this computer's processor
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -13,7 +14,12 @@ import { t } from "./lib/console-language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = "THIRD-PARTY-NOTICES.txt";
-const TARGETS = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"];
+const linuxAt = process.argv.indexOf("--linux");
+const linuxFile = linuxAt < 0 ? undefined : process.argv[linuxAt + 1];
+const TARGETS =
+  linuxAt < 0
+    ? ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]
+    : [`${process.arch === "arm64" ? "aarch64" : "x86_64"}-unknown-linux-gnu`];
 const LICENSE_FILE = /^(licen[cs]e|copying|copyright|notice|unlicense)([-_.].*)?$/i;
 const NOT_TEXT = /\.(rs|toml|json|js|ts|html|py|sh)$/i;
 
@@ -129,9 +135,7 @@ function render(rust, native, assets) {
     `Rust 组件（${rust.length} 个）`,
     ...rust.sort(byName).map(line),
     "",
-    `内核传感器模块（${native.length} 个组件）`,
-    ...native.sort(byName).map(line),
-    "",
+    ...(native.length ? [`内核传感器模块（${native.length} 个组件）`, ...native.sort(byName).map(line), ""] : []),
     `内置素材（${assets.length} 个组件）`,
     ...assets.sort(byName).map(line),
   ];
@@ -179,6 +183,13 @@ function render(rust, native, assets) {
     );
   }
   return `${out.join("\n")}\n`;
+}
+
+if (linuxAt >= 0) {
+  if (!linuxFile) fail("--linux <file>");
+  // Neither the sensor modules nor the installer are part of it.
+  writeFileSync(linuxFile, render(crates(), [], bundled()));
+  process.exit(0);
 }
 
 const text = render(crates(), [...vendored(),{name:"Native installer templates (Tauri-derived)",version:"2.12.3",license:"MIT OR Apache-2.0",url:"https://github.com/tauri-apps/tauri",texts:[readFileSync(join(root,"packaging/windows/LICENSE-TAURI-MIT"),"utf8"),readFileSync(join(root,"packaging/windows/LICENSE-TAURI-APACHE"),"utf8")]}], bundled());

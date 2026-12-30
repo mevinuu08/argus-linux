@@ -170,34 +170,32 @@ fn signal_all(targets: &[Held], signal: libc::c_int) -> Result<u32, ActionError>
     // The prompt can stay open for minutes, while the numbers go to other
     // processes. `kill` takes only numbers, so a shell waits for the password
     // and then checks each start time again, right before the signal.
-    let mut args = vec![
-        "-c".to_owned(),
-        RECHECK_AND_KILL.to_owned(),
-        "argus".to_owned(),
-    ];
-    args.push(signal.to_string());
+    let mut args = vec![signal.to_string()];
     for target in &denied {
         let Some((_, start, _)) = read_proc_stat_fields(target.pid) else {
             continue;
         };
         args.push(format!("{}:{start}", target.pid));
     }
-    run_pkexec(&tool("sh"), &args)?;
+    // The package brings the script as a file, for which the prompt says in
+    // plain words what the password is for.
+    if Path::new(HELPER).is_file() {
+        run_pkexec(HELPER, &args)?;
+    } else {
+        let script = ["-c", RECHECK_AND_KILL, "argus"].map(str::to_owned);
+        args.splice(0..0, script);
+        run_pkexec(&tool("sh"), &args)?;
+    }
     Ok(failed)
 }
+
+/// Where the package puts the script (`packaging/linux/package.sh`).
+const HELPER: &str = "/usr/libexec/argus-linux/end-process";
 
 /// Arguments: the signal, then `pid:start time` of each process. In
 /// `/proc/<pid>/stat` the start time is the 20th field after the name, which
 /// ends with the last closing parenthesis.
-const RECHECK_AND_KILL: &str = r#"signal=$1; shift; missed=0
-for target; do
-  pid=${target%%:*}
-  stat=$(cat "/proc/$pid/stat" 2>/dev/null) || continue
-  set -f; set -- ${stat##*) }
-  [ "${20}" = "${target#*:}" ] || continue
-  kill -"$signal" "$pid" || missed=1
-done
-exit $missed"#;
+const RECHECK_AND_KILL: &str = include_str!("../../../../packaging/linux/end-process");
 
 pub fn terminate(pid: u32, create_time: ProcessBirthMs, force: bool) -> Result<(), ActionError> {
     let target = Held::open(pid, create_time)?;

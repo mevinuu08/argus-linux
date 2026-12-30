@@ -1830,7 +1830,7 @@ impl Desktop {
                 return;
             }
             // "Run new task" from the page bar's "More", but not while typing.
-            if key == "n" && !typing {
+            if cfg!(windows) && key == "n" && !typing {
                 self.act(FrontendAction::Dialog("task".into(), json!({})), window, cx);
                 cx.stop_propagation();
                 return;

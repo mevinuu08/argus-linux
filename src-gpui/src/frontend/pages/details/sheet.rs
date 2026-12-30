@@ -383,6 +383,7 @@ impl Desktop {
                 info.and_then(|info| info.user.clone())
                     .unwrap_or_else(missing),
             ),
+            #[cfg(windows)]
             Fact::selectable("details-integrity", label("details.integrity"), integrity),
             Fact::selectable(
                 "details-architecture",

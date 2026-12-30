@@ -1434,6 +1434,8 @@ impl Desktop {
 
     fn open_more_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut items = vec![
+            // The desktop has its own, such as Alt+F2.
+            #[cfg(windows)]
             MenuItem::new(
                 label("shell.more.runTask"),
                 FrontendAction::Dialog("task".into(), json!({})),
@@ -1533,6 +1535,7 @@ impl Desktop {
                 .icon("StarIcon"),
             );
         }
+        #[cfg(windows)]
         if self.nav.page == Page::Services {
             items.push(
                 MenuItem::new(
