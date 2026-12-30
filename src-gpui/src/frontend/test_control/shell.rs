@@ -295,6 +295,7 @@ impl Desktop {
         // The session locked or its display off (true), or back (false), as
         // the host finds from the notifications of Windows, which a test
         // instance leaves out.
+        #[cfg(windows)]
         if let Some(unseen) = control["desktopUnseen"].as_bool() {
             gpui_windows::set_desktop_unseen(unseen);
         }

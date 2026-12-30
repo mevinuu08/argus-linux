@@ -835,6 +835,9 @@ impl ServiceCatalog {
         Self
     }
     pub fn invalidate(&self, _name: &str) {}
+    pub fn config_memory(&self) -> Option<crate::diagnostics::memory::Estimate> {
+        None
+    }
 }
 #[cfg(not(windows))]
 pub fn sweep_caches() {}

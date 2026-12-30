@@ -392,7 +392,7 @@ mod tests {
         for f in 0..frames {
             rec.record(&snapshot(
                 from + f * FRAME_MS,
-                10.0 + (f % 5) as f32,
+                10.0 + (f * 37 % 89) as f32,
                 vec![proc(7, "Contoso.exe", 1.0, 1 << 20)],
             ));
         }

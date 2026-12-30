@@ -166,7 +166,13 @@ fn base_mhz(name: &str) -> Option<u32> {
         return Some(mhz as u32);
     }
     // Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz
-    let ghz: f64 = name.rsplit_once('@')?.1.trim().strip_suffix("GHz")?.parse().ok()?;
+    let ghz: f64 = name
+        .rsplit_once('@')?
+        .1
+        .trim()
+        .strip_suffix("GHz")?
+        .parse()
+        .ok()?;
     Some((ghz * 1000.0).round() as u32)
 }
 
@@ -256,7 +262,9 @@ fn read_memory_info() -> MemoryInfo {
     let total = fs::read_to_string("/proc/meminfo")
         .ok()
         .and_then(|text| {
-            let line = text.lines().find_map(|line| line.strip_prefix("MemTotal:"))?;
+            let line = text
+                .lines()
+                .find_map(|line| line.strip_prefix("MemTotal:"))?;
             line.split_ascii_whitespace().next()?.parse::<u64>().ok()
         })
         .unwrap_or(0)
@@ -387,7 +395,12 @@ fn classify_disk_bus(name: &str, block_path: &Path) -> &'static str {
 fn disk_thermometer(dir: &Path) -> Option<std::path::PathBuf> {
     ["device", "device/hwmon", "device/device/hwmon"]
         .iter()
-        .flat_map(|folder| fs::read_dir(dir.join(folder)).into_iter().flatten().flatten())
+        .flat_map(|folder| {
+            fs::read_dir(dir.join(folder))
+                .into_iter()
+                .flatten()
+                .flatten()
+        })
         .find(|entry| {
             let name = entry.file_name();
             name != "hwmon" && name.to_string_lossy().starts_with("hwmon")
@@ -772,7 +785,11 @@ impl LinuxHardwareSource {
             .disks
             .iter()
             .map(|disk| {
-                let rates = match (self.prev_disks.get(&disk.name), now.get(&disk.name), elapsed) {
+                let rates = match (
+                    self.prev_disks.get(&disk.name),
+                    now.get(&disk.name),
+                    elapsed,
+                ) {
                     (Some(before), Some(now), Some(secs)) => Some(DiskRates::of(before, now, secs)),
                     _ => None,
                 };
@@ -951,7 +968,10 @@ mod tests {
     #[test]
     fn instruction_names_are_known() {
         for (_, name) in INSTRUCTIONS {
-            assert!(crate::serde_intern::CPU_INSTRUCTIONS.contains(name), "{name}");
+            assert!(
+                crate::serde_intern::CPU_INSTRUCTIONS.contains(name),
+                "{name}"
+            );
         }
     }
 }

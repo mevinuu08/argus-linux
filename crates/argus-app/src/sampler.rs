@@ -692,21 +692,21 @@ impl Sampler {
                         continue;
                     }
                     let snapshot = builder.snapshot_mut();
-#[cfg(windows)]
-{
-                    sensors.enrich(snapshot, kernel_sensors, period, stale_after);
-                    network.enrich(snapshot, stale_after);
-                    if network.take_startup_failure() {
-                        log::info!(
-                            "per-process network: unavailable; local={:?}",
-                            snapshot.local_network
-                        );
+                    #[cfg(windows)]
+                    {
+                        sensors.enrich(snapshot, kernel_sensors, period, stale_after);
+                        network.enrich(snapshot, stale_after);
+                        if network.take_startup_failure() {
+                            log::info!(
+                                "per-process network: unavailable; local={:?}",
+                                snapshot.local_network
+                            );
+                        }
+                        disk.enrich(snapshot, stale_after);
+                        if let Some(failure) = disk.new_failure() {
+                            log::warn!("per-process disk I/O unavailable: {failure}");
+                        }
                     }
-                    disk.enrich(snapshot, stale_after);
-                    if let Some(failure) = disk.new_failure() {
-                        log::warn!("per-process disk I/O unavailable: {failure}");
-                    }
-}
                     let logical_cpus = snapshot.system.logical_cpus;
                     power.apply(&mut snapshot.processes, logical_cpus, Instant::now());
                     let snapshot = builder.seal();

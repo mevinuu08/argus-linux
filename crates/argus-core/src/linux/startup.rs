@@ -101,11 +101,7 @@ fn first_exec_token(exec: &str) -> Option<String> {
         }
     }
 
-    if token.is_empty() {
-        None
-    } else {
-        Some(token)
-    }
+    if token.is_empty() { None } else { Some(token) }
 }
 
 fn resolve_executable(token: &str) -> (Option<String>, bool) {
@@ -370,7 +366,9 @@ pub fn delete(id: &str) -> Result<(), ActionError> {
     match fs::remove_file(&target) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(ActionError::NotFound),
-        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => Err(ActionError::AccessDenied),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            Err(ActionError::AccessDenied)
+        }
         Err(_) => Err(ActionError::Failed),
     }
 }

@@ -13,6 +13,14 @@ use gpui_kit::component::{ActiveTheme, GlobalState, Icon, IconName, Sizable};
 /// A caption button, as Windows draws its own.
 const BUTTON_WIDTH: f32 = 46.;
 const BUTTON_HEIGHT: f32 = 32.;
+
+/// Whether Argus draws the caption buttons itself: always on Windows; on
+/// Linux where the desktop leaves the title bar to the program (GNOME on
+/// Wayland), or its own would come twice.
+fn draws_caption(window: &Window) -> bool {
+    cfg!(windows) || matches!(window.window_decorations(), Decorations::Client { .. })
+}
+
 /// The preference that keeps the main window above other windows.
 pub(super) const KEEP_ON_TOP: &str = "alwaysOnTop";
 /// The keep-on-top button, and its test anchor.
@@ -43,6 +51,7 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
+        let show_caption = draws_caption(window);
         drags_window(div().id("title-bar"))
             .h(height)
             .flex_shrink_0()
@@ -54,9 +63,7 @@ impl Desktop {
                     .w_0()
                     .flex_grow(1.)
                     .min_w_0()
-                    .when(show_caption, |el| {
-                        el.window_control_area(WindowControlArea::Drag)
-                    })
+                    .window_control_area(WindowControlArea::Drag)
                     .child(content),
             )
             .when(show_caption, |row| {
@@ -115,50 +122,11 @@ impl Desktop {
                     cx,
                 )
             }));
-        let min_btn = native(
-            "minimize",
-            WindowControlArea::Min,
-            IconName::WindowMinimize,
-            plain,
-        );
-        let max_btn = if window.is_maximized() {
-            native(
-                "restore",
-                WindowControlArea::Max,
-                IconName::WindowRestore,
-                plain,
-            )
-        } else {
-            native(
-                "maximize",
-                WindowControlArea::Max,
-                IconName::WindowMaximize,
-                plain,
-            )
-        };
-        let close_btn = native(
-            "close",
-            WindowControlArea::Close,
-            IconName::WindowClose,
-            close,
-        );
-        #[cfg(not(windows))]
-        let min_btn = min_btn
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_click(|_, window, _| window.minimize_window());
-        #[cfg(not(windows))]
-        let max_btn = max_btn
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_click(|_, window, _| window.zoom_window());
-        #[cfg(not(windows))]
-        let close_btn = close_btn
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_click(|_, window, _| window.remove_window());
-
         div()
             .flex()
             .h(px(BUTTON_HEIGHT))
-            .child(keep)
+            // A window cannot put itself above others on Wayland.
+            .when(cfg!(windows), |buttons| buttons.child(keep))
             .children(window_buttons(window, cx))
     }
 }
@@ -207,7 +175,7 @@ pub(super) fn window_buttons(window: &Window, cx: &App) -> [Stateful<Div>; 3] {
     } else {
         ("maximize", IconName::WindowMaximize)
     };
-    [
+    let buttons = [
         native(
             "minimize",
             WindowControlArea::Min,
@@ -221,6 +189,23 @@ pub(super) fn window_buttons(window: &Window, cx: &App) -> [Stateful<Div>; 3] {
             IconName::WindowClose,
             close,
         ),
+    ];
+    #[cfg(not(windows))]
+    let buttons = answer_clicks(buttons);
+    buttons
+}
+
+/// Windows works its caption areas itself; elsewhere the buttons do.
+#[cfg(not(windows))]
+fn answer_clicks([minimize, size, close]: [Stateful<Div>; 3]) -> [Stateful<Div>; 3] {
+    // The press is the button's: it does not move the window as well.
+    let own = |button: Stateful<Div>| {
+        button.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+    };
+    [
+        own(minimize).on_click(|_, window, _| window.minimize_window()),
+        own(size).on_click(|_, window, _| window.zoom_window()),
+        own(close).on_click(|_, window, _| window.remove_window()),
     ]
 }
 
@@ -229,7 +214,19 @@ pub(super) fn window_buttons(window: &Window, cx: &App) -> [Stateful<Div>; 3] {
 /// swallows its release, so a selection started by it would follow the
 /// pointer afterwards.
 pub(super) fn drags_window(row: Stateful<Div>) -> Stateful<Div> {
-    row.on_mouse_down(MouseButton::Left, |_, _, cx| {
-        GlobalState::suppress_text_selection(cx)
-    })
+    let row = row.on_mouse_down(MouseButton::Left, |_, _window, cx| {
+        GlobalState::suppress_text_selection(cx);
+        #[cfg(not(windows))]
+        if draws_caption(_window) {
+            _window.start_window_move();
+        }
+    });
+    // As a title bar does; Windows does it for its caption areas.
+    #[cfg(not(windows))]
+    let row = row.on_click(|event, window, _| {
+        if event.click_count() == 2 && draws_caption(window) {
+            window.zoom_window();
+        }
+    });
+    row
 }

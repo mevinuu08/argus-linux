@@ -76,7 +76,7 @@ fn display_family() -> SharedString {
 /// How opaque the monitor's background is, 0–1. A window that cannot let
 /// anything through (`--opaque-window`) has all of it.
 pub(in crate::frontend) fn background(look: &DesktopMonitor) -> f32 {
-    if gpui_kit::gpui::windows_opaque_window_requested() {
+    if crate::platform::opaque_window() {
         1.
     } else {
         f32::from(look.background.min(100)) / 100.

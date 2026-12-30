@@ -526,9 +526,11 @@ impl Store {
         for name in [UPGRADE_TMP_NAME, FILE_NAME, LEGACY_FILE_NAME] {
             // Unix would remove a file from under the process writing it.
             #[cfg(unix)]
-            if let Err(e) =
-                open_with_share(OpenOptions::new().read(true).write(true), 1, &dir.join(name))
-                && held_elsewhere(&e)
+            if let Err(e) = open_with_share(
+                OpenOptions::new().read(true).write(true),
+                1,
+                &dir.join(name),
+            ) && held_elsewhere(&e)
             {
                 return Err(WatchError::Storage);
             }
@@ -591,11 +593,7 @@ impl Store {
                     }
                     Err(_) => Err(std::io::ErrorKind::InvalidData.into()),
                 },
-                Err(e)
-                    if e.kind() == std::io::ErrorKind::NotFound || held_elsewhere(&e) =>
-                {
-                    Ok(())
-                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound || held_elsewhere(&e) => Ok(()),
                 Err(e) => Err(e),
             };
         }

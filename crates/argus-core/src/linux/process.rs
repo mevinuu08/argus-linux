@@ -152,7 +152,9 @@ impl Reader {
         fs::File::open(&self.path)?.read_to_end(&mut self.data)?;
         // A process may give itself a name that is not UTF-8.
         if std::str::from_utf8(&self.data).is_err() {
-            self.data = String::from_utf8_lossy(&self.data).into_owned().into_bytes();
+            self.data = String::from_utf8_lossy(&self.data)
+                .into_owned()
+                .into_bytes();
         }
         Ok(std::str::from_utf8(&self.data).unwrap_or_default())
     }
@@ -605,12 +607,20 @@ mod tests {
     fn a_cut_name_is_completed_only_by_a_matching_program() {
         let name = |comm, path, line| full_name(comm, path, line).to_string();
         assert_eq!(
-            name("gnome-terminal-", Some("/usr/libexec/gnome-terminal-server"), None),
+            name(
+                "gnome-terminal-",
+                Some("/usr/libexec/gnome-terminal-server"),
+                None
+            ),
             "gnome-terminal-server"
         );
         // A script keeps its own name rather than its interpreter's.
         assert_eq!(
-            name("networkd-dispat", Some("/usr/bin/python3.12"), Some("/usr/bin/python3 x")),
+            name(
+                "networkd-dispat",
+                Some("/usr/bin/python3.12"),
+                Some("/usr/bin/python3 x")
+            ),
             "networkd-dispat"
         );
         assert_eq!(name("bash", Some("/usr/bin/bash"), None), "bash");

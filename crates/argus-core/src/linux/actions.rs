@@ -165,7 +165,11 @@ fn signal_all(targets: &[Held], signal: libc::c_int) -> Result<u32, ActionError>
     // The prompt can stay open for minutes, while the numbers go to other
     // processes. `kill` takes only numbers, so a shell waits for the password
     // and then checks each start time again, right before the signal.
-    let mut args = vec!["-c".to_owned(), RECHECK_AND_KILL.to_owned(), "argus".to_owned()];
+    let mut args = vec![
+        "-c".to_owned(),
+        RECHECK_AND_KILL.to_owned(),
+        "argus".to_owned(),
+    ];
     args.push(signal.to_string());
     for target in &denied {
         let Some((_, start, _)) = read_proc_stat_fields(target.pid) else {
@@ -307,7 +311,9 @@ pub fn set_priority(
             return Err(err);
         }
     }
-    let actual_nice = read_proc_stat_fields(pid).map(|(_, _, n)| n).unwrap_or(nice);
+    let actual_nice = read_proc_stat_fields(pid)
+        .map(|(_, _, n)| n)
+        .unwrap_or(nice);
     Ok(nice_to_priority(actual_nice))
 }
 
@@ -326,7 +332,11 @@ pub fn set_suspended(
     suspend: bool,
 ) -> Result<(), ActionError> {
     let target = Held::open(pid, create_time)?;
-    let signal = if suspend { libc::SIGSTOP } else { libc::SIGCONT };
+    let signal = if suspend {
+        libc::SIGSTOP
+    } else {
+        libc::SIGCONT
+    };
     match signal_all(std::slice::from_ref(&target), signal)? {
         0 => Ok(()),
         _ => Err(ActionError::Failed),
@@ -379,7 +389,10 @@ mod tests {
     #[test]
     fn a_tree_ends_even_where_a_child_ignores_the_request() {
         let mut child = Command::new("sh")
-            .args(["-c", "sh -c 'trap \"\" TERM; sleep 60 & wait; sleep 60' & wait"])
+            .args([
+                "-c",
+                "sh -c 'trap \"\" TERM; sleep 60 & wait; sleep 60' & wait",
+            ])
             .spawn()
             .unwrap();
         std::thread::sleep(Duration::from_millis(300));

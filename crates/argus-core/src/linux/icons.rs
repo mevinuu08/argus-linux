@@ -597,7 +597,9 @@ fn resolve_snap_icon(exe_path: &str) -> Option<Vec<u8>> {
     if snap_name.is_empty() {
         return None;
     }
-    let gui_dir = PathBuf::from("/snap").join(snap_name).join("current/meta/gui");
+    let gui_dir = PathBuf::from("/snap")
+        .join(snap_name)
+        .join("current/meta/gui");
     if let Some(png) = read_valid_png(&gui_dir.join("icon.png")) {
         return Some(png);
     }
@@ -659,8 +661,18 @@ fn find_icon_png(icon_name: &str, themes: &[String], icon_dirs: &[PathBuf]) -> O
     }
 
     // 2. Freedesktop icon theme hierarchy (PNG sizes first, then scalable SVG per theme)
-    const SIZES: &[&str] = &["48x48", "32x32", "64x64", "24x24", "128x128", "256x256", "16x16"];
-    const CATS: &[&str] = &["apps", "categories", "devices", "places", "status", "mimetypes", "legacy"];
+    const SIZES: &[&str] = &[
+        "48x48", "32x32", "64x64", "24x24", "128x128", "256x256", "16x16",
+    ];
+    const CATS: &[&str] = &[
+        "apps",
+        "categories",
+        "devices",
+        "places",
+        "status",
+        "mimetypes",
+        "legacy",
+    ];
 
     for theme in themes {
         for base in icon_dirs {
@@ -670,22 +682,26 @@ fn find_icon_png(icon_name: &str, themes: &[String], icon_dirs: &[PathBuf]) -> O
             }
             for size in SIZES {
                 for cat in CATS {
-                    if let Some(png) = read_valid_png(&theme_dir.join(size).join(cat).join(&png_name))
+                    if let Some(png) =
+                        read_valid_png(&theme_dir.join(size).join(cat).join(&png_name))
                     {
                         return Some(png);
                     }
-                    if let Some(png) = read_valid_png(&theme_dir.join(cat).join(size).join(&png_name))
+                    if let Some(png) =
+                        read_valid_png(&theme_dir.join(cat).join(size).join(&png_name))
                     {
                         return Some(png);
                     }
                 }
             }
             for cat in CATS {
-                if let Some(png) = read_svg_as_png(&theme_dir.join("scalable").join(cat).join(&svg_name))
+                if let Some(png) =
+                    read_svg_as_png(&theme_dir.join("scalable").join(cat).join(&svg_name))
                 {
                     return Some(png);
                 }
-                if let Some(png) = read_svg_as_png(&theme_dir.join(cat).join("scalable").join(&svg_name))
+                if let Some(png) =
+                    read_svg_as_png(&theme_dir.join(cat).join("scalable").join(&svg_name))
                 {
                     return Some(png);
                 }
@@ -698,15 +714,29 @@ fn find_icon_png(icon_name: &str, themes: &[String], icon_dirs: &[PathBuf]) -> O
 
 fn fallback_icon_names(exe_lower: &str) -> &'static [&'static str] {
     match exe_lower {
-        "gnome-shell" => &["org.gnome.Shell", "gnome-shell", "desktop", "preferences-desktop"],
-        "gnome-control-center" => &["org.gnome.Settings", "gnome-control-center", "preferences-system"],
+        "gnome-shell" => &[
+            "org.gnome.Shell",
+            "gnome-shell",
+            "desktop",
+            "preferences-desktop",
+        ],
+        "gnome-control-center" => &[
+            "org.gnome.Settings",
+            "gnome-control-center",
+            "preferences-system",
+        ],
         "gnome-terminal-server" | "gnome-terminal" => &["org.gnome.Terminal", "utilities-terminal"],
         "missioncenter" | "missioncenter-magpie-glibc" | "missioncenter-magpie" => {
             &["io.missioncenter.MissionCenter", "utilities-system-monitor"]
         }
         "argus" => &["utilities-system-monitor"],
         "bash" | "zsh" | "fish" | "sh" | "dash" | "tmux" => &["utilities-terminal"],
-        "python" | "python3" => &["python", "python3", "text-x-python", "application-x-executable"],
+        "python" | "python3" => &[
+            "python",
+            "python3",
+            "text-x-python",
+            "application-x-executable",
+        ],
         "qtwebengineprocess" => &["web-browser", "applications-internet"],
         "xorg" | "xwayland" => &["xorg", "video-display"],
         "nautilus" => &["org.gnome.Nautilus", "system-file-manager"],
@@ -715,9 +745,12 @@ fn fallback_icon_names(exe_lower: &str) -> &'static [&'static str] {
         "chrome" | "google-chrome" => &["google-chrome", "chromium"],
         "chromium" | "chromium-browser" => &["chromium", "chromium-browser"],
         "systemd" => &["system-run", "preferences-system"],
-        _ if exe_lower.starts_with("python3.") => {
-            &["python", "python3", "text-x-python", "application-x-executable"]
-        }
+        _ if exe_lower.starts_with("python3.") => &[
+            "python",
+            "python3",
+            "text-x-python",
+            "application-x-executable",
+        ],
         _ => &[],
     }
 }
@@ -753,8 +786,10 @@ Type=Application
     #[test]
     fn extracts_flatpak_app_id_from_exec() {
         assert_eq!(
-            extract_exec_binary("/usr/bin/flatpak run --branch=stable io.missioncenter.MissionCenter")
-                .as_deref(),
+            extract_exec_binary(
+                "/usr/bin/flatpak run --branch=stable io.missioncenter.MissionCenter"
+            )
+            .as_deref(),
             Some("io.missioncenter.MissionCenter")
         );
     }
@@ -789,8 +824,7 @@ Icon=/nonexistent/app-icon.png
         index.register_desktop(Some("local-shell-control"), desktop);
 
         // QtWebEngineProcess with --application-name hint
-        let (ver_qt, _) =
-            index.resolve("/usr/lib/qt6/QtWebEngineProcess\0app=Local Shell Control");
+        let (ver_qt, _) = index.resolve("/usr/lib/qt6/QtWebEngineProcess\0app=Local Shell Control");
         assert_eq!(ver_qt.description.as_deref(), Some("Local Shell Control"));
 
         // Python process running script inside the wrapper's project directory

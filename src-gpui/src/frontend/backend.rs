@@ -546,6 +546,8 @@ impl Desktop {
                     self.set_control_paused(false, window, cx);
                     self.hotkey_blur(window, cx);
                 }
+                #[cfg(not(windows))]
+                HostEvent::Activate => window.activate_window(),
                 HostEvent::Restored(info) => self.restored(&info, window, cx),
                 HostEvent::HotkeyChanged => self.hotkey_changed(window, cx),
                 HostEvent::ShowUpdate => self.open_dialog("update", json!({}), window, cx),

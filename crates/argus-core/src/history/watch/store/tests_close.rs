@@ -251,7 +251,8 @@ fn hung_flush_times_out_detaches_worker_flushes_memory_and_handles_reopen_delete
     //        `dest_dir` via `FILE_SHARE_READ`, reports `left_behind == 1` on `dir`, and
     //        `WatchRecorder::open(dest_dir)` opens immediately with all 306 points intact.
     let moved = crate::history::move_records(&dir, &dest_dir, || Ok(())).unwrap();
-    assert_eq!(moved.left_behind, 1);
+    // Unix deletes a file that is open elsewhere.
+    assert_eq!(moved.left_behind, usize::from(cfg!(windows)));
     let migrated_rec = WatchRecorder::open(dest_dir.clone()).unwrap();
     let migrated_view = migrated_rec.view().unwrap();
     assert_eq!(migrated_view.total_points, expected_total);

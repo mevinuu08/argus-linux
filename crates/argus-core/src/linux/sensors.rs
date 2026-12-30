@@ -98,7 +98,9 @@ fn find(root: &Path, owners: &HashMap<(u32, u32), u8>) -> Files {
         .collect();
     chips.sort();
     for dir in chips {
-        let chip = read(dir.join("name")).unwrap_or_default().to_ascii_lowercase();
+        let chip = read(dir.join("name"))
+            .unwrap_or_default()
+            .to_ascii_lowercase();
         // /sys/devices/platform/coretemp.1
         let package = fs::canonicalize(dir.join("device"))
             .ok()
@@ -113,7 +115,10 @@ fn find(root: &Path, owners: &HashMap<(u32, u32), u8>) -> Files {
             }
         }
         // A graphics card's fan is shown with the card.
-        if !matches!(chip.as_str(), "amdgpu" | "radeon" | "nouveau" | "i915" | "xe") {
+        if !matches!(
+            chip.as_str(),
+            "amdgpu" | "radeon" | "nouveau" | "i915" | "xe"
+        ) {
             let fans = inputs(&dir, "fan");
             if !fans.is_empty() && files.board.is_none() {
                 files.board = Some(chip.clone());

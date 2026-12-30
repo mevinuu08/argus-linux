@@ -2,24 +2,53 @@
 
 use crate::{Options, native_runtime::Host};
 use gpui_kit::{App, Window};
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-pub(crate) fn attach_window(host: &Host, options: &Options, window: &mut Window, _cx: &mut App) {
-    if let Ok(handle) = window.window_handle() {
-        match handle.as_raw() {
-            RawWindowHandle::Xlib(h) => crate::shell::set_main_window_x11(h.window as u32),
-            RawWindowHandle::Xcb(h) => crate::shell::set_main_window_x11(h.window.get()),
-            _ => {}
-        }
-    }
-    if !options.test {
-        crate::shell::hotkey::init(host);
-        crate::shell::build_tray(host);
-    }
+#[path = "file_picker_linux.rs"]
+pub(crate) mod file_picker;
+
+pub(crate) fn attach_window(host: &Host, _options: &Options, window: &mut Window, _cx: &mut App) {
+    host.bind_window();
+    crate::instance::answer(host);
+    let host = host.clone();
+    window
+        .observe_window_appearance(move |window, _| {
+            use gpui_kit::gpui::WindowAppearance::{Dark, VibrantDark};
+            let dark = matches!(window.appearance(), Dark | VibrantDark);
+            crate::shell::system_theme_changed(&host, dark);
+        })
+        .detach();
 }
 
-pub(crate) fn keep_on_top(_host: &Host, on: bool) {
-    crate::shell::keep_on_top_x11(on);
+/// A window cannot put itself above others on Wayland; not offered.
+pub(crate) fn keep_on_top(_host: &Host, _on: bool) {}
+
+pub(crate) fn promote_probe(_host: &Host, _test: bool) {}
+
+/// The desktop's theme colours the frame.
+pub(crate) fn dark_frame(_window: &Window, _dark: bool) {}
+
+pub(crate) fn show_beneath(window: &Window, _bounds: gpui_kit::Bounds<gpui_kit::Pixels>) {
+    window.activate_window();
+}
+
+/// Accessibility comes with the window here (AT-SPI, through AccessKit).
+pub(crate) fn register_view_providers() {}
+
+pub(crate) fn logon_session() -> Option<u32> {
+    None
+}
+
+pub(crate) fn opaque_window() -> bool {
+    false
+}
+
+pub(crate) fn raw_window(handle: isize) -> isize {
+    handle
+}
+
+/// Pixels on each side of the first press, as GTK has it.
+pub(crate) fn double_click_distance() -> (i32, i32) {
+    (5, 5)
 }
 
 pub(crate) fn supports_backdrop() -> bool {
@@ -31,7 +60,7 @@ pub(crate) fn is_dark(theme: crate::settings::Theme) -> bool {
 }
 
 pub(crate) fn system_motion() -> bool {
-    true
+    crate::shell::animations_enabled()
 }
 
 pub(crate) fn process_window(_pid: u32) -> Option<argus_core::app_windows::ProcessWindow> {

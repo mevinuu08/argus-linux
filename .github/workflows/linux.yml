@@ -42,7 +42,7 @@ jobs:
         run: |
           rustup toolchain install "$(cat .rust-version)" --profile minimal --no-self-update
           rustup default "$(cat .rust-version)"
-          cargo test --locked --no-fail-fast -p argus-core -p argus-view-logic -p argus-app -p argus-service
+          cargo test --locked --no-fail-fast --lib --tests -p argus-core -p argus-view-logic -p argus-app -p argus-service
 
   app:
     name: Interface (${{ matrix.arch }})

@@ -12,6 +12,21 @@ pub struct BoardIdentity {
     pub bios: Option<String>,
 }
 
+/// What the kernel copied out of SMBIOS and lets everyone read.
+#[cfg(target_os = "linux")]
+pub fn board_identity() -> BoardIdentity {
+    let read = |name: &str| {
+        let text = std::fs::read_to_string(format!("/sys/class/dmi/id/{name}")).ok()?;
+        let text = text.trim();
+        (!text.is_empty()).then(|| text.to_owned())
+    };
+    BoardIdentity {
+        manufacturer: read("board_vendor"),
+        product: read("board_name"),
+        bios: read("bios_version"),
+    }
+}
+
 #[cfg(windows)]
 pub fn board_identity() -> BoardIdentity {
     use super::registry::reg_string;

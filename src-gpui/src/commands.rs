@@ -117,7 +117,7 @@ impl ShellPort for HostShellPort<'_> {
         let main = self
             .0
             .and_then(Host::hwnd)
-            .map_or(0, |hwnd| hwnd.0 as isize);
+            .map_or(0, crate::platform::raw_window);
         show(dialog, main, argus_core::privilege::is_elevated(), pick)
             .map(|p| p.to_string_lossy().into_owned())
     }

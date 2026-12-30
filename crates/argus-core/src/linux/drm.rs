@@ -290,7 +290,10 @@ mod tests {
         let mut process = ProcessGpu::default();
         add_engines(&mut process, &client, &later, 1e9);
         assert_eq!(process.engines.len(), 1);
-        assert_eq!((process.engines[0].node, process.engines[0].util), (0, 25.0));
+        assert_eq!(
+            (process.engines[0].node, process.engines[0].util),
+            (0, 25.0)
+        );
     }
 
     #[test]

@@ -33,15 +33,21 @@ pub(in crate::frontend) use animation::AdapterListing;
 pub(in crate::frontend) use cards::BODY_INDENT;
 pub(in crate::frontend) use plugins::PluginPanel;
 
-pub(super) const SECTIONS: [&str; 10] = [
+/// Those about the Windows shell, its privileges and its installer only there.
+pub(super) const SECTIONS: &[&str] = &[
     "language",
     "startup",
+    #[cfg(windows)]
     "hotkey",
+    #[cfg(windows)]
     "privilege",
     "motion",
     "data",
+    #[cfg(windows)]
     "ai",
+    #[cfg(windows)]
     "rules",
+    #[cfg(windows)]
     "update",
     "transfer",
 ];
@@ -188,7 +194,8 @@ impl Desktop {
                 && status.version.is_some()
         });
         let sections = SECTIONS
-            .into_iter()
+            .iter()
+            .copied()
             .map(|section| RailSection {
                 headed: true,
                 entry: RailEntry {
@@ -426,7 +433,9 @@ impl Desktop {
                 }
                 cards.push(self.start_page_setting(cx));
                 // The tray's settings are on the Components page.
-                cards.push(self.components_link(cx));
+                if cfg!(windows) {
+                    cards.push(self.components_link(cx));
+                }
             }
             "hotkey" => {
                 cards.push(self.hotkey_card(window, cx));

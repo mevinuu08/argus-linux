@@ -165,10 +165,19 @@ mod tests {
         let root = std::env::temp_dir().join(format!("argus-topology-{}", std::process::id()));
         write(&root, "system/cpu/online", "0-3\n");
         write(&root, "cpu_atom/cpus", "2-3\n");
-        for (cpu, siblings, l2) in [(0, "0-1", "0-1"), (1, "0-1", "0-1"), (2, "2", "2-3"), (3, "3", "2-3")] {
+        for (cpu, siblings, l2) in [
+            (0, "0-1", "0-1"),
+            (1, "0-1", "0-1"),
+            (2, "2", "2-3"),
+            (3, "3", "2-3"),
+        ] {
             let dir = format!("system/cpu/cpu{cpu}");
             write(&root, &format!("{dir}/topology/physical_package_id"), "0\n");
-            write(&root, &format!("{dir}/topology/thread_siblings_list"), siblings);
+            write(
+                &root,
+                &format!("{dir}/topology/thread_siblings_list"),
+                siblings,
+            );
             for (index, level, kind, size, shared) in [
                 (0, "1", "Data", "48K", siblings),
                 (1, "1", "Instruction", "32K", siblings),
@@ -185,7 +194,10 @@ mod tests {
         let topology = discover(&root).unwrap();
         fs::remove_dir_all(&root).unwrap();
         assert_eq!((topology.cores, topology.sockets), (3, 1));
-        assert_eq!((topology.performance_cores, topology.efficiency_cores), (1, 2));
+        assert_eq!(
+            (topology.performance_cores, topology.efficiency_cores),
+            (1, 2)
+        );
         assert_eq!(topology.caches, [3 * 80 << 10, 4 << 20, 12 << 20]);
         assert_eq!(topology.threads[1].core, topology.threads[0].core);
         assert!(topology.threads[2].efficient && !topology.threads[0].efficient);

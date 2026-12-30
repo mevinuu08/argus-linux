@@ -103,13 +103,14 @@ const DISK_RAW_HEX: &str = "diskRawHex";
 const RELEASE_HIDDEN_MINUTES: [u64; 4] = [0, 1, 10, 30];
 const DEFAULT_RELEASE_HIDDEN_MINUTES: u64 = 10;
 /// The pages in the navigation's order (`Page::ALL`), each with its icon.
-const PAGES: [(Page, &str); 9] = [
+const PAGES: [(Page, &str); Page::ALL.len()] = [
     (Page::Processes, "ProcessesIcon"),
     (Page::Performance, "PulseIcon"),
     (Page::Services, "ServicesIcon"),
     (Page::Startup, "PowerIcon"),
     (Page::Network, "GlobeIcon"),
     (Page::History, "HistoryIcon"),
+    #[cfg(windows)]
     (Page::Components, "ComponentsIcon"),
     (Page::Settings, "SettingsIcon"),
     (Page::About, "InfoIcon"),

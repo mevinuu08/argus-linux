@@ -28,18 +28,21 @@ mod leftovers;
 mod linux_host;
 #[cfg(not(windows))]
 use linux_host::{
-    automation, autostart, instance, leftovers, memory_pressure, packaging, window_motion,
-    window_state,
+    automation, autostart, instance, leftovers, memory_pressure, memory_report, packaging,
+    portable_cleanup, ui_stall, window_motion, window_state,
 };
 mod logging;
 #[cfg(windows)]
 mod memory_pressure;
+#[cfg(windows)]
 mod memory_report;
+#[cfg(windows)]
 pub use memory_report::allocator::CountingAllocator;
 mod native_runtime;
 #[cfg(windows)]
 mod packaging;
 mod platform;
+#[cfg(windows)]
 mod portable_cleanup;
 mod regional;
 mod restart;
@@ -55,6 +58,7 @@ mod system_fonts;
 mod task_manager_start;
 mod tasks;
 mod tray_anchor;
+#[cfg(windows)]
 mod ui_stall;
 mod update_check;
 mod update_signature;
@@ -332,6 +336,10 @@ pub fn run() -> anyhow::Result<()> {
     }
     let meta = argus_core::diagnostics::startup_phase("host.metadata", MetaStore::new);
     // A fixture's programs are made up: there is nothing to check.
+    // Nor on Linux, whose programs carry no publisher's signature.
+    #[cfg(not(windows))]
+    let signatures = SignatureStore::inactive();
+    #[cfg(windows)]
     let signatures = if options.fixture.is_some() {
         SignatureStore::inactive()
     } else {
@@ -352,11 +360,12 @@ pub fn run() -> anyhow::Result<()> {
                 move || {
                     let mut collector =
                         argus_core::diagnostics::startup_phase("collector.construct", || {
+                            // Only the Windows counters open late.
+                            #[cfg(windows)]
                             if task_manager_start {
-                                Collector::for_task_manager(meta)
-                            } else {
-                                Collector::new(meta)
+                                return Collector::for_task_manager(meta);
                             }
+                            Collector::new(meta)
                         });
                     collector.set_signatures(signatures);
                     startup_timeline::mark(Step::CollectorBuilt);

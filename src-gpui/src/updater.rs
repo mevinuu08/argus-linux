@@ -27,6 +27,7 @@
 //! `updater/held.rs`; the checks, the kept installer's record and the
 //! installation are here.
 
+#[cfg(windows)]
 mod held;
 mod notes;
 mod routing;
@@ -49,6 +50,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::settings::{UpdateChannel, UpdateRoute};
 use futures_util::future::{Either, select};
+#[cfg(windows)]
 use held::Held;
 #[cfg(test)]
 pub(crate) use notes::fuzz_manifest;
@@ -1440,7 +1442,8 @@ mod tests {
         assert_eq!(logged, "access denied (os error 5)");
         #[cfg(target_os = "windows")]
         {
-            let e = windows::core::Error::from_hresult(windows::core::HRESULT(0x8007_0002_u32 as i32));
+            let e =
+                windows::core::Error::from_hresult(windows::core::HRESULT(0x8007_0002_u32 as i32));
             let Failure::Other { logged, .. } = Failure::system(&e) else {
                 panic!("a Windows error is another failure");
             };

@@ -114,7 +114,8 @@ pub fn query_instance(
         }
     });
     let user = uid.map(resolve_uid_name);
-    let priority_class = read_proc_stat_fields(pid).map(|(_, _, nice)| nice_to_priority_class(nice));
+    let priority_class =
+        read_proc_stat_fields(pid).map(|(_, _, nice)| nice_to_priority_class(nice));
 
     let exe_path = fs::read_link(proc_dir.join("exe"))
         .ok()

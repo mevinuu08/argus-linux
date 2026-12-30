@@ -90,7 +90,10 @@ mod tests {
             lookup(DATABASE, 0x8086, 0x46a6).map(product),
             Some("Iris Xe Graphics")
         );
-        assert_eq!(lookup(DATABASE, 0x8086, 0x46a8).map(product), Some("Alder Lake-UP3 GT2"));
+        assert_eq!(
+            lookup(DATABASE, 0x8086, 0x46a8).map(product),
+            Some("Alder Lake-UP3 GT2")
+        );
         assert_eq!(lookup(DATABASE, 0x8086, 0x28a0), None);
         assert_eq!(
             lookup(DATABASE, 0x10de, 0x28a0).map(product),
@@ -101,7 +104,10 @@ mod tests {
     #[test]
     fn amd_cards_need_the_same_revision() {
         let text = "# List\n15BF,\tC4,\tAMD Radeon 780M Graphics\n15BF,\tC5,\tAMD Radeon 740M\n";
-        assert_eq!(lookup_amd(text, 0x15bf, 0xc4), Some("AMD Radeon 780M Graphics"));
+        assert_eq!(
+            lookup_amd(text, 0x15bf, 0xc4),
+            Some("AMD Radeon 780M Graphics")
+        );
         assert_eq!(lookup_amd(text, 0x15bf, 0x01), None);
     }
 }

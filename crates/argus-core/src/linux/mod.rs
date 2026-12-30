@@ -355,7 +355,10 @@ mod tests {
         let startup_items = startup::list(&crate::MetaStore::inactive());
         eprintln!("STARTUP ITEMS: {}", startup_items.len());
         for item in startup_items.iter().take(3) {
-            eprintln!("  startup: {} [{}] enabled={}", item.name, item.location, item.enabled);
+            eprintln!(
+                "  startup: {} [{}] enabled={}",
+                item.name, item.location, item.enabled
+            );
         }
 
         if let Ok(svcs) = services::list() {

@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 
 pub use battery::{BatteryInfo, BatteryStats};
 pub use board::BoardIdentity;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub use board::board_identity;
 #[cfg(windows)]
 pub use cpu::cpu_info;

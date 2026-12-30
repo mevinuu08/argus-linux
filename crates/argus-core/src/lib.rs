@@ -69,8 +69,6 @@ pub mod work_units;
 
 #[cfg(not(windows))]
 pub mod linux;
-#[cfg(not(windows))]
-pub use linux::{Collector, dump, net_process, privilege};
 #[cfg(windows)]
 pub use collector::Collector;
 pub use collector::{
@@ -78,6 +76,8 @@ pub use collector::{
     SystemSource,
 };
 pub use identity::{BirthTime, NtBirthTicks, ProcessBirthMs, UnixBirthMs};
+#[cfg(not(windows))]
+pub use linux::{Collector, dump, net_process, privilege};
 pub use meta::MetaStore;
 pub use process::{ExtraCounters, ProcessExtra, ProcessRow};
 pub use signatures::{Signature, SignatureStore};

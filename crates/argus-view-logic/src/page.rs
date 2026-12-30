@@ -31,13 +31,16 @@ pub enum Page {
 
 impl Page {
     /// Every page, in the navigation's order (Ctrl+1 and up).
-    pub const ALL: [Page; 9] = [
+    /// Components holds what Argus adds to the Windows shell, so no other
+    /// system has the page.
+    pub const ALL: [Page; if cfg!(windows) { 9 } else { 8 }] = [
         Page::Processes,
         Page::Performance,
         Page::Services,
         Page::Startup,
         Page::Network,
         Page::History,
+        #[cfg(windows)]
         Page::Components,
         Page::Settings,
         Page::About,
@@ -66,6 +69,10 @@ impl Page {
 
     /// Where the page is in the navigation, from 0.
     pub const fn index(self) -> usize {
+        // Components comes before the pages after it only where it is.
+        if !cfg!(windows) && self as usize > Page::Components as usize {
+            return self as usize - 1;
+        }
         self as usize
     }
 

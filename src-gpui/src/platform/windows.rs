@@ -174,6 +174,14 @@ pub(crate) fn show_beneath(window: &Window, bounds: Bounds<Pixels>) {
         };
     }
 }
+/// Whether windows cannot let anything through (`--opaque-window`).
+pub(crate) fn opaque_window() -> bool {
+    gpui_kit::gpui::windows_opaque_window_requested()
+}
+/// A window's handle as the file dialog takes it.
+pub(crate) fn raw_window(hwnd: windows::Win32::Foundation::HWND) -> isize {
+    hwnd.0 as isize
+}
 pub(crate) fn supports_backdrop() -> bool {
     crate::shell::supports_mica()
 }

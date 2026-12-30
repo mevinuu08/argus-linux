@@ -1781,6 +1781,8 @@ impl Desktop {
                 .icon("SearchIcon"),
             );
         }
+        // Rules and memory dumps are Windows's own ways.
+        #[cfg(windows)]
         advanced.push(
             MenuItem::new(
                 label("processes.menu.addRule"),
@@ -1790,7 +1792,7 @@ impl Desktop {
         );
         // Task Manager's "Debug" and "Create memory dump file", for one
         // process: "Debug" only where a debugger is registered, as there.
-        if !group {
+        if cfg!(windows) && !group {
             advanced.push(MenuItem::separator());
             let pid = primary.pid;
             let target = json!({
@@ -1825,14 +1827,16 @@ impl Desktop {
                 );
             }
         }
-        items.push(
-            MenuItem::new(
-                label("processes.menu.advanced"),
-                FrontendAction::CloseOverlay,
-            )
-            .icon("AdvancedIcon")
-            .submenu(advanced),
-        );
+        if !advanced.is_empty() {
+            items.push(
+                MenuItem::new(
+                    label("processes.menu.advanced"),
+                    FrontendAction::CloseOverlay,
+                )
+                .icon("AdvancedIcon")
+                .submenu(advanced),
+            );
+        }
         items.push(MenuItem::separator());
         let watch_target = members
             .iter()
@@ -2066,7 +2070,9 @@ impl Desktop {
                     .disabled(!identity_ready),
             );
         }
+        #[cfg(windows)]
         let efficient = members.iter().all(|member| member.efficiency);
+        #[cfg(windows)]
         items.push(
             MenuItem::new(
                 label("common.efficiencyMode"),
@@ -2102,6 +2108,7 @@ impl Desktop {
                 &IO_PRIORITIES,
                 shared_text(members, |m| m.io_priority.map(|p| p.as_str())),
             ),
+            #[cfg(windows)]
             page(
                 "common.resource.memory",
                 "memoryPriority",
@@ -2170,6 +2177,7 @@ impl Desktop {
         ];
         for (start_key, start_type) in [
             ("auto", StartType::Auto),
+            #[cfg(windows)]
             ("autoDelayed", StartType::AutoDelayed),
             ("manual", StartType::Manual),
             ("disabled", StartType::Disabled),
@@ -2218,7 +2226,9 @@ impl Desktop {
             )
             .icon("CopyIcon"),
             MenuItem::separator(),
-            // Asks first. Argus's own service goes with its uninstall.
+            // Asks first. Argus's own service goes with its uninstall. A
+            // systemd unit goes with its package.
+            #[cfg(windows)]
             MenuItem::new(
                 label("common.delete"),
                 FrontendAction::Dialog(
@@ -2287,11 +2297,14 @@ impl Desktop {
             Some(port) => format!("{address}:{port}"),
             None => address.to_owned(),
         };
+        #[cfg(windows)]
         let closable = conn.protocol == "tcp" && !v6 && conn.state == Some("established");
         let remote = conn.remote_address.as_deref();
         vec![
             reveal,
             end,
+            // Only the system's administrator can close one on Linux.
+            #[cfg(windows)]
             MenuItem::new(
                 label("connections.menu.close"),
                 FrontendAction::Invoke(crate::app_command::UiCommand::CloseConnection {

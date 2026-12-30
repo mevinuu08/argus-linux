@@ -55,6 +55,7 @@ impl Desktop {
             vec![interval],
         ));
         // The tray's interval is on the Components page.
+        #[cfg(windows)]
         cards.push(self.background_card(
             "settings",
             "minimizedInterval",

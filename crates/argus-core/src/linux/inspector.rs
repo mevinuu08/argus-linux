@@ -345,7 +345,8 @@ mod tests {
     #[test]
     fn parses_thread_stat_and_context_switches() {
         let stat = "1234 (worker (1)) R 100 100 100 0 -1 4194304 10 0 0 0 150 50 0 0 20 0 4 0 1000 0 0 0 0 0 0 140737488347136 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0";
-        let status = "Name:\tworker\nvoluntary_ctxt_switches:\t120\nnonvoluntary_ctxt_switches:\t30\n";
+        let status =
+            "Name:\tworker\nvoluntary_ctxt_switches:\t120\nnonvoluntary_ctxt_switches:\t30\n";
         let switches = parse_status_switches(status);
         assert_eq!(switches, 150);
         let entry = parse_thread_stat(1234, stat, switches, 100).unwrap();
@@ -381,7 +382,10 @@ mod tests {
             });
             assert_eq!(report.error, None, "kind={kind:?}");
             if matches!(kind, Kind::Threads | Kind::Modules | Kind::Handles) {
-                assert!(!report.entries.is_empty(), "kind={kind:?} should be non-empty");
+                assert!(
+                    !report.entries.is_empty(),
+                    "kind={kind:?} should be non-empty"
+                );
             }
         }
     }

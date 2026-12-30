@@ -8,10 +8,12 @@ use std::borrow::Cow;
 use std::fmt;
 use std::time::Duration;
 
-use argus_core::actions::{ActionError, IoPriority, MemoryPriority, Priority};
+use argus_core::ProcessBirthMs;
+use argus_core::actions::{
+    ActionError, CoreChange, CoreLimits, IoPriority, MemoryPriority, Priority,
+};
 use argus_core::rules::{ProcessRule, RuleStats};
 use argus_core::services::{ServiceAction, StartType};
-use argus_core::ProcessBirthMs;
 use serde::{Deserialize, Serialize};
 
 pub const SERVICE_NAME: &str = if cfg!(debug_assertions) {
@@ -32,6 +34,14 @@ pub fn run_mode() -> Option<i32> {
 
 pub fn find_handle_lockers(_paths: Vec<String>) -> argus_core::handles::HandleReport {
     argus_core::handles::HandleReport::default()
+}
+
+/// Read through a driver on Windows.
+pub fn smu_table_sample() -> argus_core::hardware::SmuTableSample {
+    argus_core::hardware::SmuTableSample {
+        state: argus_core::hardware::SmuSampleState::Unavailable,
+        ..Default::default()
+    }
 }
 
 pub fn disk_details(index: u32) -> argus_core::hardware::disk_details::DiskDetails {
@@ -86,6 +96,7 @@ pub enum ServiceIssue {
     },
     OtherOwner,
     Incompatible,
+    ClientMismatch,
     ForeignService,
     TaskManagerActive,
     TaskManagerConflict,
@@ -119,6 +130,7 @@ impl ServiceIssue {
             Self::UnsafePath { .. } => "unsafe path".into(),
             Self::OtherOwner => "service owned by another account".into(),
             Self::Incompatible => "incompatible protocol".into(),
+            Self::ClientMismatch => "client mismatch".into(),
             Self::ForeignService => "foreign service".into(),
             Self::TaskManagerActive => "task manager active".into(),
             Self::TaskManagerConflict => "task manager conflict".into(),
@@ -313,6 +325,11 @@ pub enum Operation {
         create_time: ProcessBirthMs,
         priority: MemoryPriority,
     },
+    Cores {
+        pid: u32,
+        create_time: ProcessBirthMs,
+        change: CoreChange,
+    },
     Suspend {
         pid: u32,
         create_time: ProcessBirthMs,
@@ -364,6 +381,7 @@ pub enum Reply {
     Sensors(Box<argus_core::hardware::CpuSensors>),
     Handles(argus_core::handles::HandleReport),
     Priority(Priority),
+    Cores(CoreLimits),
     Error(ActionError),
     ProtocolMismatch {
         protocol: u32,
@@ -404,7 +422,12 @@ impl RuleRunner {
 
     pub fn set_rules(&self, _rules: Vec<ProcessRule>) {}
 
-    pub fn observe(&self, _processes: &[argus_core::ProcessRow], _cpu: &argus_core::hardware::CpuInfo) {}
+    pub fn observe(
+        &self,
+        _processes: &[argus_core::ProcessRow],
+        _cpu: &argus_core::hardware::CpuInfo,
+    ) {
+    }
 
     pub fn stats(&self) -> std::collections::HashMap<String, RuleStats> {
         std::collections::HashMap::new()
@@ -463,6 +486,10 @@ pub mod driver {
         UnsafeSetupPath,
         LegacyLayout,
         DeviceDisabled,
+        StoreImageMissing,
+        DriverLoadFailed,
+        InstallConflict,
+        NewerInstalled,
         MissingDriverImage {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             path: Option<String>,
@@ -574,11 +601,7 @@ pub mod admin {
         }
     }
 
-    pub fn prepare(
-        _id: &str,
-        _args: &[String],
-        _elevated: bool,
-    ) -> Result<Prepared, ServiceIssue> {
+    pub fn prepare(_id: &str, _args: &[String], _elevated: bool) -> Result<Prepared, ServiceIssue> {
         Err(ServiceIssue::Text {
             message: "administrator authorization unavailable on Linux".into(),
         })
@@ -607,6 +630,9 @@ pub mod admin {
         false
     }
     pub fn eligible() -> bool {
+        false
+    }
+    pub fn routes_this(_id: &str) -> bool {
         false
     }
     pub fn can_drop_elevation() -> Result<bool, ServiceIssue> {
@@ -816,17 +842,25 @@ pub mod taskmgr {
         EnableNeedsAdmin,
         OwnerMismatch,
         Conflict,
-        PrepareFailed { error: Box<TaskmgrError> },
-        UiStartFailed { error: Box<TaskmgrError> },
+        PrepareFailed {
+            error: Box<TaskmgrError>,
+        },
+        UiStartFailed {
+            error: Box<TaskmgrError>,
+        },
         UiNotReady,
-        UiExited { code: u32 },
+        UiExited {
+            code: u32,
+        },
         UiTimeout,
         UiNoResponse,
         WrongAccount,
         NotAllowed,
         HelperNotStarted,
         HelperBusy,
-        HelperExited { code: u32 },
+        HelperExited {
+            code: u32,
+        },
         InvalidCaller,
         InvalidInstance,
         NoLauncher,
@@ -838,17 +872,31 @@ pub mod taskmgr {
         CallerSession,
         NoStandardToken,
         NoShell,
-        ProgramBusy { error: Box<TaskmgrError> },
-        DetachFailed { error: Box<TaskmgrError> },
+        ProgramBusy {
+            error: Box<TaskmgrError>,
+        },
+        DetachFailed {
+            error: Box<TaskmgrError>,
+        },
         ProbeTimeout,
-        SelfTestFailed { error: Box<TaskmgrError> },
+        SelfTestFailed {
+            error: Box<TaskmgrError>,
+        },
         ProbeNameTaken,
-        ProbeFilesFailed { error: Box<TaskmgrError> },
+        ProbeFilesFailed {
+            error: Box<TaskmgrError>,
+        },
         ProbeUnexpectedExit,
         ProbeFallbackFailed,
-        ProbeStartFailed { error: Box<TaskmgrError> },
-        ProbeLeftoverFailed { error: Box<TaskmgrError> },
-        ProbeCleanupFailed { error: Box<TaskmgrError> },
+        ProbeStartFailed {
+            error: Box<TaskmgrError>,
+        },
+        ProbeLeftoverFailed {
+            error: Box<TaskmgrError>,
+        },
+        ProbeCleanupFailed {
+            error: Box<TaskmgrError>,
+        },
         ProbeRecordInvalid,
         ProbeKept {
             error: Box<TaskmgrError>,
@@ -859,9 +907,17 @@ pub mod taskmgr {
         RecordTooLong,
         RecordCorrupt,
         RecordMismatch,
-        EntryChangeFailed { error: Box<TaskmgrError> },
-        RegistryCallFailed { api: registry::Call, code: u32 },
-        RefusedWithCause { error: Box<TaskmgrError>, cause: Cause },
+        EntryChangeFailed {
+            error: Box<TaskmgrError>,
+        },
+        RegistryCallFailed {
+            api: registry::Call,
+            code: u32,
+        },
+        RefusedWithCause {
+            error: Box<TaskmgrError>,
+            cause: Cause,
+        },
         AlreadyReplaced,
         ChangedBeforeEnable,
         RestoreIncomplete {
@@ -876,14 +932,21 @@ pub mod taskmgr {
         },
         ChangedBeforeRestore,
         VerifyFailed,
-        Service { issue: ServiceIssue },
+        Service {
+            issue: ServiceIssue,
+        },
         Io {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             code: Option<u32>,
             message: String,
         },
-        Hresult { code: i32, message: String },
-        Text { message: String },
+        Hresult {
+            code: i32,
+            message: String,
+        },
+        Text {
+            message: String,
+        },
     }
 
     impl TaskmgrError {
@@ -955,14 +1018,41 @@ pub mod taskmgr {
                 false
             }
 
-            pub fn acknowledge(self) {}
+            pub fn initial_probe(&self) -> bool {
+                false
+            }
+
+            pub fn acknowledge(self) -> bool {
+                false
+            }
+        }
+
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Entry {
+            Show,
+            Probe,
+            Invalid,
+        }
+
+        #[derive(Clone, Copy)]
+        pub enum Progress {
+            Ready,
+            Commit,
+        }
+
+        pub fn queue_start(_args: &[String]) -> Option<Entry> {
+            None
+        }
+
+        pub fn has_pending() -> bool {
+            false
         }
 
         pub fn queue(_args: &[String]) -> bool {
             false
         }
 
-        pub fn complete() -> Vec<Completion> {
+        pub fn complete(_progress: fn(Progress)) -> Vec<Completion> {
             Vec::new()
         }
     }

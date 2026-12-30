@@ -68,8 +68,7 @@ impl Paths {
         #[cfg(not(windows))]
         {
             if self.id.starts_with("dev.argus.taskmanager.test.")
-                && let Some(root) =
-                    std::env::var_os(TEST_DATA_ROOT).filter(|root| !root.is_empty())
+                && let Some(root) = std::env::var_os(TEST_DATA_ROOT).filter(|root| !root.is_empty())
             {
                 return Ok(PathBuf::from(root).join("config").join(&self.id));
             }
@@ -90,8 +89,7 @@ impl Paths {
         #[cfg(not(windows))]
         {
             if self.id.starts_with("dev.argus.taskmanager.test.")
-                && let Some(root) =
-                    std::env::var_os(TEST_DATA_ROOT).filter(|root| !root.is_empty())
+                && let Some(root) = std::env::var_os(TEST_DATA_ROOT).filter(|root| !root.is_empty())
             {
                 return Ok(PathBuf::from(root).join("data").join(&self.id));
             }
@@ -235,6 +233,10 @@ pub enum HostEvent {
     /// (`history::write_failures_changed`): what the settings say of it is old.
     HistorySavingChanged,
     TestControl(serde_json::Value),
+    /// Another start of Argus, or a page the user asked for, wants the main
+    /// window in front.
+    #[cfg(not(windows))]
+    Activate,
 }
 
 impl HostEvent {
@@ -265,6 +267,8 @@ impl HostEvent {
             Self::HistoryNotSaved(_) => "argus-history-not-saved",
             Self::HistorySavingChanged => "argus-history-saving-changed",
             Self::TestControl(_) => "test-control",
+            #[cfg(not(windows))]
+            Self::Activate => "argus-activate",
         }
     }
 
@@ -429,6 +433,12 @@ impl HostServices {
     pub fn hwnd(&self) -> Option<HWND> {
         let value = self.0.hwnd.load(Ordering::Acquire);
         (value != 0).then_some(HWND(value as _))
+    }
+    /// There is a main window. Its handle means nothing here: a Wayland
+    /// window has none a program could use.
+    #[cfg(not(windows))]
+    pub fn bind_window(&self) {
+        self.0.hwnd.store(1, Ordering::Release);
     }
     #[cfg(not(windows))]
     pub fn hwnd(&self) -> Option<isize> {

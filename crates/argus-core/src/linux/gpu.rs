@@ -325,7 +325,10 @@ impl Card {
             board_power_limit: device.enforced_power_limit().ok().map(watts),
             power_source: board_power.map(|_| GpuPowerSource::Nvml),
             clock_mhz: device.clock_info(Clock::Graphics).ok().map(|c| c as f32),
-            clock_max_mhz: device.max_clock_info(Clock::Graphics).ok().map(|c| c as f32),
+            clock_max_mhz: device
+                .max_clock_info(Clock::Graphics)
+                .ok()
+                .map(|c| c as f32),
             memory_clock_mhz: device.clock_info(Clock::Memory).ok().map(|c| c as f32),
             ..GpuStats::default()
         }
@@ -355,7 +358,11 @@ fn is_address(name: &str) -> bool {
 /// Every card once, in the order of its address.
 fn list() -> Vec<Card> {
     let mut found: BTreeMap<String, (Option<String>, PathBuf, Option<PathBuf>)> = BTreeMap::new();
-    for entry in fs::read_dir("/sys/class/drm").into_iter().flatten().flatten() {
+    for entry in fs::read_dir("/sys/class/drm")
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         let name = entry.file_name();
         let number = name.to_str().and_then(|name| name.strip_prefix("card"));
         if !number.is_some_and(|n| !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit())) {
@@ -527,7 +534,11 @@ fn add_nvidia(
     // The first call only finds where the driver's samples are now.
     let samples = device.process_utilization_stats(*seen).unwrap_or_default();
     let first = seen.is_none();
-    *seen = samples.iter().map(|sample| sample.timestamp).max().or(*seen);
+    *seen = samples
+        .iter()
+        .map(|sample| sample.timestamp)
+        .max()
+        .or(*seen);
     if first {
         return false;
     }
