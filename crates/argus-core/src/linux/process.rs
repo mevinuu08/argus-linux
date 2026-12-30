@@ -226,6 +226,8 @@ struct Known {
     uid: Option<u32>,
     /// Owns windows by its systemd scope, whatever display server runs.
     in_app_scope: bool,
+    /// Starts applications without being part of them (`Scope::launcher`).
+    launcher: bool,
     system: bool,
     lookup_key: String,
     file_meta: Option<Arc<FileMeta>>,
@@ -319,6 +321,7 @@ impl LinuxProcessSource {
             command_line,
             uid: fs::metadata(&dir).ok().map(|dir| dir.uid()),
             in_app_scope: scope.desktop_app,
+            launcher: scope.launcher,
             system: kernel || pid == 1 || scope.system,
             lookup_key,
             file_meta: None,
@@ -510,7 +513,13 @@ impl ProcessSource for LinuxProcessSource {
                 windows_process: known.system,
                 windows_core: kernel || pid == 1,
                 // The kernel's threads fold into one row, under `kthreadd`.
-                non_aggregatable: kernel.then_some(false),
+                // What starts the user's applications keeps its own row, or
+                // they would all be one, and end together.
+                non_aggregatable: if kernel {
+                    Some(false)
+                } else {
+                    known.launcher.then_some(true)
+                },
                 ..ProcessRow::default()
             });
             self.known.insert(pid, known);

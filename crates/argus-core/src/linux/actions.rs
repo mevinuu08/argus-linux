@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use crate::actions::{ActionError, Priority, TreeKillReport};
 use crate::identity::{BirthTime, ProcessBirthMs};
 
+use super::app_identity::process_holds_session;
 use super::{birth_ms, read_boot_time_secs};
 
 fn map_errno(err: io::Error) -> ActionError {
@@ -82,6 +83,10 @@ impl Held {
         // Checked after the descriptor was opened: from here on the number and
         // the descriptor are the same process.
         verify_pid_instance(pid, create_time)?;
+        // Ending or pausing it would take every open window along.
+        if process_holds_session(pid) {
+            return Err(ActionError::Critical);
+        }
         Ok(Self { pid, fd })
     }
 

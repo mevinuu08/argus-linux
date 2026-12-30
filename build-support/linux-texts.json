@@ -25,7 +25,9 @@
     "processes.diskUnavailable.service": "Linux 只允许读取您自己程序的磁盘用量。",
     "performance.cpu.sensorState.serviceUnavailable": "Linux 上不可用",
     "performance.disk.healthMissing.serviceUnavailable": "Linux 只允许管理员读取此磁盘的健康状态。",
-    "performance.disk.healthMissing.serviceOutdated": "Linux 只允许管理员读取此磁盘的健康状态。"
+    "performance.disk.healthMissing.serviceOutdated": "Linux 只允许管理员读取此磁盘的健康状态。",
+    "actions.end.error.critical": "您的桌面依赖此进程。结束它会关闭所有打开的窗口，因此已阻止此操作。",
+    "actions.suspend.error.critical": "您的桌面依赖 {name}。暂停它会使桌面失去响应，因此已阻止此操作。"
   },
   "zh-TW": {
     "processes.section.windows": "系統處理程序",
@@ -49,7 +51,9 @@
     "processes.diskUnavailable.service": "Linux 只允許讀取您自己程式的磁碟用量。",
     "performance.cpu.sensorState.serviceUnavailable": "Linux 上無法使用",
     "performance.disk.healthMissing.serviceUnavailable": "Linux 只允許管理員讀取此磁碟的健康狀態。",
-    "performance.disk.healthMissing.serviceOutdated": "Linux 只允許管理員讀取此磁碟的健康狀態。"
+    "performance.disk.healthMissing.serviceOutdated": "Linux 只允許管理員讀取此磁碟的健康狀態。",
+    "actions.end.error.critical": "您的桌面依賴此處理程序。結束它會關閉所有開啟的視窗，因此已封鎖此操作。",
+    "actions.suspend.error.critical": "您的桌面依賴 {name}。暫停它會使桌面失去回應，因此已封鎖此操作。"
   },
   "en-US": {
     "processes.section.windows": "System processes",
@@ -77,7 +81,9 @@
     "processes.diskUnavailable.service": "Linux shows disk use only for your own programs.",
     "performance.cpu.sensorState.serviceUnavailable": "Not available on Linux",
     "performance.disk.healthMissing.serviceUnavailable": "Linux lets only an administrator read this disk's health.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux lets only an administrator read this disk's health."
+    "performance.disk.healthMissing.serviceOutdated": "Linux lets only an administrator read this disk's health.",
+    "actions.end.error.critical": "Your desktop runs on this process. Ending it would close all your open windows, so the action was blocked.",
+    "actions.suspend.error.critical": "Your desktop runs on {name}. Suspending it would freeze the desktop, so the action was blocked."
   },
   "es-ES": {
     "processes.section.windows": "Procesos del sistema",
@@ -101,7 +107,9 @@
     "processes.diskUnavailable.service": "Linux solo muestra el uso de disco de tus propios programas.",
     "performance.cpu.sensorState.serviceUnavailable": "No disponible en Linux",
     "performance.disk.healthMissing.serviceUnavailable": "Linux solo permite a un administrador leer el estado de este disco.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux solo permite a un administrador leer el estado de este disco."
+    "performance.disk.healthMissing.serviceOutdated": "Linux solo permite a un administrador leer el estado de este disco.",
+    "actions.end.error.critical": "Tu escritorio depende de este proceso. Finalizarlo cerraría todas las ventanas abiertas, así que se bloqueó la acción.",
+    "actions.suspend.error.critical": "Tu escritorio depende de {name}. Suspenderlo lo bloquearía, así que se bloqueó la acción."
   },
   "de-DE": {
     "processes.section.windows": "Systemprozesse",
@@ -125,7 +133,9 @@
     "processes.diskUnavailable.service": "Linux zeigt die Datenträgernutzung nur für eigene Programme.",
     "performance.cpu.sensorState.serviceUnavailable": "Unter Linux nicht verfügbar",
     "performance.disk.healthMissing.serviceUnavailable": "Linux lässt nur Administratoren den Zustand dieses Datenträgers lesen.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux lässt nur Administratoren den Zustand dieses Datenträgers lesen."
+    "performance.disk.healthMissing.serviceOutdated": "Linux lässt nur Administratoren den Zustand dieses Datenträgers lesen.",
+    "actions.end.error.critical": "Ihr Desktop läuft über diesen Prozess. Ihn zu beenden würde alle offenen Fenster schließen, daher wurde die Aktion blockiert.",
+    "actions.suspend.error.critical": "Ihr Desktop läuft über {name}. Ihn anzuhalten würde den Desktop einfrieren, daher wurde die Aktion blockiert."
   },
   "ja-JP": {
     "processes.section.windows": "システム プロセス",
@@ -149,7 +159,9 @@
     "processes.diskUnavailable.service": "Linux では自分のプログラムのディスク使用量のみ表示されます。",
     "performance.cpu.sensorState.serviceUnavailable": "Linux では利用できません",
     "performance.disk.healthMissing.serviceUnavailable": "Linux では、このディスクの正常性は管理者のみ読み取れます。",
-    "performance.disk.healthMissing.serviceOutdated": "Linux では、このディスクの正常性は管理者のみ読み取れます。"
+    "performance.disk.healthMissing.serviceOutdated": "Linux では、このディスクの正常性は管理者のみ読み取れます。",
+    "actions.end.error.critical": "デスクトップはこのプロセスで動いています。終了すると開いているウィンドウがすべて閉じるため、操作をブロックしました。",
+    "actions.suspend.error.critical": "デスクトップは {name} で動いています。中断するとデスクトップが固まるため、操作をブロックしました。"
   },
   "ko-KR": {
     "processes.section.windows": "시스템 프로세스",
@@ -173,7 +185,9 @@
     "processes.diskUnavailable.service": "Linux에서는 본인 프로그램의 디스크 사용량만 표시됩니다.",
     "performance.cpu.sensorState.serviceUnavailable": "Linux에서는 사용할 수 없음",
     "performance.disk.healthMissing.serviceUnavailable": "Linux에서는 관리자만 이 디스크의 상태를 읽을 수 있습니다.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux에서는 관리자만 이 디스크의 상태를 읽을 수 있습니다."
+    "performance.disk.healthMissing.serviceOutdated": "Linux에서는 관리자만 이 디스크의 상태를 읽을 수 있습니다.",
+    "actions.end.error.critical": "데스크톱이 이 프로세스로 실행됩니다. 끝내면 열린 창이 모두 닫히므로 작업을 차단했습니다.",
+    "actions.suspend.error.critical": "데스크톱이 {name}(으)로 실행됩니다. 일시 중단하면 데스크톱이 멈추므로 작업을 차단했습니다."
   },
   "fr-FR": {
     "processes.section.windows": "Processus système",
@@ -197,7 +211,9 @@
     "processes.diskUnavailable.service": "Linux ne montre l’utilisation du disque que pour vos propres programmes.",
     "performance.cpu.sensorState.serviceUnavailable": "Non disponible sous Linux",
     "performance.disk.healthMissing.serviceUnavailable": "Linux ne laisse qu’un administrateur lire l’état de ce disque.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux ne laisse qu’un administrateur lire l’état de ce disque."
+    "performance.disk.healthMissing.serviceOutdated": "Linux ne laisse qu’un administrateur lire l’état de ce disque.",
+    "actions.end.error.critical": "Votre bureau dépend de ce processus. Y mettre fin fermerait toutes vos fenêtres ouvertes ; l’action a donc été bloquée.",
+    "actions.suspend.error.critical": "Votre bureau dépend de {name}. Le suspendre figerait le bureau ; l’action a donc été bloquée."
   },
   "ru-RU": {
     "processes.section.windows": "Системные процессы",
@@ -221,7 +237,9 @@
     "processes.diskUnavailable.service": "Linux показывает работу с диском только для ваших программ.",
     "performance.cpu.sensorState.serviceUnavailable": "Недоступно в Linux",
     "performance.disk.healthMissing.serviceUnavailable": "В Linux состояние этого диска может читать только администратор.",
-    "performance.disk.healthMissing.serviceOutdated": "В Linux состояние этого диска может читать только администратор."
+    "performance.disk.healthMissing.serviceOutdated": "В Linux состояние этого диска может читать только администратор.",
+    "actions.end.error.critical": "От этого процесса зависит рабочий стол. Его завершение закроет все открытые окна, поэтому действие заблокировано.",
+    "actions.suspend.error.critical": "От {name} зависит рабочий стол. Приостановка заморозит его, поэтому действие заблокировано."
   },
   "tr-TR": {
     "processes.section.windows": "Sistem işlemleri",
@@ -245,7 +263,9 @@
     "processes.diskUnavailable.service": "Linux disk kullanımını yalnızca kendi programlarınız için gösterir.",
     "performance.cpu.sensorState.serviceUnavailable": "Linux'ta kullanılamaz",
     "performance.disk.healthMissing.serviceUnavailable": "Linux bu diskin durumunu yalnızca yöneticinin okumasına izin verir.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux bu diskin durumunu yalnızca yöneticinin okumasına izin verir."
+    "performance.disk.healthMissing.serviceOutdated": "Linux bu diskin durumunu yalnızca yöneticinin okumasına izin verir.",
+    "actions.end.error.critical": "Masaüstünüz bu işlemle çalışıyor. Sonlandırmak tüm açık pencereleri kapatacağından işlem engellendi.",
+    "actions.suspend.error.critical": "Masaüstünüz {name} ile çalışıyor. Askıya almak masaüstünü donduracağından işlem engellendi."
   },
   "pt-BR": {
     "processes.section.windows": "Processos do sistema",
@@ -269,7 +289,9 @@
     "processes.diskUnavailable.service": "O Linux mostra o uso de disco apenas dos seus programas.",
     "performance.cpu.sensorState.serviceUnavailable": "Não disponível no Linux",
     "performance.disk.healthMissing.serviceUnavailable": "O Linux só deixa um administrador ler a saúde deste disco.",
-    "performance.disk.healthMissing.serviceOutdated": "O Linux só deixa um administrador ler a saúde deste disco."
+    "performance.disk.healthMissing.serviceOutdated": "O Linux só deixa um administrador ler a saúde deste disco.",
+    "actions.end.error.critical": "Sua área de trabalho depende deste processo. Finalizá-lo fecharia todas as janelas abertas, por isso a ação foi bloqueada.",
+    "actions.suspend.error.critical": "Sua área de trabalho depende de {name}. Suspendê-lo a congelaria, por isso a ação foi bloqueada."
   },
   "it-IT": {
     "processes.section.windows": "Processi di sistema",
@@ -293,7 +315,9 @@
     "processes.diskUnavailable.service": "Linux mostra l’uso del disco solo per i tuoi programmi.",
     "performance.cpu.sensorState.serviceUnavailable": "Non disponibile su Linux",
     "performance.disk.healthMissing.serviceUnavailable": "Linux consente solo a un amministratore di leggere lo stato di questo disco.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux consente solo a un amministratore di leggere lo stato di questo disco."
+    "performance.disk.healthMissing.serviceOutdated": "Linux consente solo a un amministratore di leggere lo stato di questo disco.",
+    "actions.end.error.critical": "Il desktop dipende da questo processo. Terminarlo chiuderebbe tutte le finestre aperte, quindi l’azione è stata bloccata.",
+    "actions.suspend.error.critical": "Il desktop dipende da {name}. Sospenderlo lo bloccherebbe, quindi l’azione è stata bloccata."
   },
   "he-IL": {
     "processes.section.windows": "תהליכי מערכת",
@@ -317,7 +341,9 @@
     "processes.diskUnavailable.service": "Linux מציג שימוש בדיסק רק עבור התוכניות שלך.",
     "performance.cpu.sensorState.serviceUnavailable": "לא זמין ב‑Linux",
     "performance.disk.healthMissing.serviceUnavailable": "Linux מאפשר רק למנהל לקרוא את תקינות הדיסק.",
-    "performance.disk.healthMissing.serviceOutdated": "Linux מאפשר רק למנהל לקרוא את תקינות הדיסק."
+    "performance.disk.healthMissing.serviceOutdated": "Linux מאפשר רק למנהל לקרוא את תקינות הדיסק.",
+    "actions.end.error.critical": "שולחן העבודה שלך פועל באמצעות תהליך זה. סיומו יסגור את כל החלונות הפתוחים, ולכן הפעולה נחסמה.",
+    "actions.suspend.error.critical": "שולחן העבודה שלך פועל באמצעות {name}. השהייתו תקפיא אותו, ולכן הפעולה נחסמה."
   },
   "uk-UA": {
     "processes.section.windows": "Системні процеси",
@@ -341,7 +367,9 @@
     "processes.diskUnavailable.service": "Linux показує роботу з диском лише для ваших програм.",
     "performance.cpu.sensorState.serviceUnavailable": "Недоступно в Linux",
     "performance.disk.healthMissing.serviceUnavailable": "У Linux стан цього диска може читати лише адміністратор.",
-    "performance.disk.healthMissing.serviceOutdated": "У Linux стан цього диска може читати лише адміністратор."
+    "performance.disk.healthMissing.serviceOutdated": "У Linux стан цього диска може читати лише адміністратор.",
+    "actions.end.error.critical": "Від цього процесу залежить робочий стіл. Його завершення закриє всі відкриті вікна, тому дію заблоковано.",
+    "actions.suspend.error.critical": "Від {name} залежить робочий стіл. Призупинення заморозить його, тому дію заблоковано."
   },
   "ar-SA": {
     "processes.section.windows": "عمليات النظام",
@@ -365,6 +393,8 @@
     "processes.diskUnavailable.service": "يعرض Linux استخدام القرص لبرامجك فقط.",
     "performance.cpu.sensorState.serviceUnavailable": "غير متاح على Linux",
     "performance.disk.healthMissing.serviceUnavailable": "يسمح Linux للمسؤول فقط بقراءة سلامة هذا القرص.",
-    "performance.disk.healthMissing.serviceOutdated": "يسمح Linux للمسؤول فقط بقراءة سلامة هذا القرص."
+    "performance.disk.healthMissing.serviceOutdated": "يسمح Linux للمسؤول فقط بقراءة سلامة هذا القرص.",
+    "actions.end.error.critical": "يعتمد سطح المكتب على هذه العملية. إنهاؤها سيغلق كل النوافذ المفتوحة، لذلك تم حظر الإجراء.",
+    "actions.suspend.error.critical": "يعتمد سطح المكتب على {name}. تعليقه سيجمّد سطح المكتب، لذلك تم حظر الإجراء."
   }
 }

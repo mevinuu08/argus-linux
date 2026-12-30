@@ -893,32 +893,42 @@ impl Desktop {
         let gb_pair = |used: f64, total: f64| format!("{} / {}", gb(used), gb(total));
         let source = gpu.util_source.as_str();
         let known = gpu.util_source.known();
-        let mut stats = vec![
-            self.hinted(
-                "gpu-stat-util",
-                Some(label("performance.gpu.utilizationHint")),
-                self.stat(
-                    label("performance.gpu.utilization"),
-                    known
-                        .then(|| format!("{}", f64::from(gpu.util).round()))
-                        .unwrap_or_else(|| "—".into()),
-                    known.then(|| "%".into()),
-                    Some(label(&format!("performance.gpu.utilSource.{source}"))),
-                ),
-            ),
+        let mut stats = vec![self.hinted(
+            "gpu-stat-util",
+            Some(label("performance.gpu.utilizationHint")),
             self.stat(
-                label("performance.gpu.dedicatedMemory"),
-                gb_pair(gpu.dedicated_used as f64, info.dedicated_total as f64),
-                Some(gb_symbol()),
-                None,
+                label("performance.gpu.utilization"),
+                if known {
+                    format!("{}", f64::from(gpu.util).round())
+                } else {
+                    missing()
+                },
+                known.then(|| "%".into()),
+                Some(label(&format!("performance.gpu.utilSource.{source}"))),
             ),
-            self.stat(
-                label("performance.gpu.sharedMemory"),
-                gb_pair(gpu.shared_used as f64, info.shared_total as f64),
-                Some(gb_symbol()),
-                None,
+        )];
+        for (title, used, total) in [
+            (
+                "performance.gpu.dedicatedMemory",
+                gpu.dedicated_used,
+                info.dedicated_total,
             ),
-        ];
+            (
+                "performance.gpu.sharedMemory",
+                gpu.shared_used,
+                info.shared_total,
+            ),
+        ] {
+            // Linux drivers tell only of the kinds of memory they manage.
+            if cfg!(windows) || total > 0 {
+                stats.push(self.stat(
+                    label(title),
+                    gb_pair(used as f64, total as f64),
+                    Some(gb_symbol()),
+                    None,
+                ));
+            }
+        }
         if let Some(celsius) = gpu.temperature.map(f64::from) {
             stats.push(self.stat(
                 label("performance.gpu.temperature"),
