@@ -351,6 +351,11 @@ impl Desktop {
             })
             .into_any_element();
         let plain = |value: String| div().child(value).into_any_element();
+        // Virtual machines may tell nothing about the caches.
+        let cache = |bytes: u64| match bytes {
+            0 => missing(),
+            bytes => fmt_cache(bytes as f64),
+        };
         let count = |kind: CoreKind| kind.cores(cpu);
         let cores = match (
             hybrid,
@@ -399,15 +404,15 @@ impl Desktop {
             ),
             (
                 tr!("performance.cpu.cache", level = 1),
-                plain(fmt_cache(cpu.l1 as f64)),
+                plain(cache(cpu.l1)),
             ),
             (
                 tr!("performance.cpu.cache", level = 2),
-                plain(fmt_cache(cpu.l2 as f64)),
+                plain(cache(cpu.l2)),
             ),
             (
                 tr!("performance.cpu.cache", level = 3),
-                plain(fmt_cache(cpu.l3 as f64)),
+                plain(cache(cpu.l3)),
             ),
         ];
         if let Some(metric) = self.charts.sensor_layout.current().and_then(|sensors| {

@@ -177,6 +177,11 @@ fn parse_list_units(
 }
 
 pub fn list() -> Result<Vec<ServiceInfo>, ActionError> {
+    // How systemd has programs tell (`sd_booted`). Under another service
+    // manager, as in most containers, there are none to list.
+    if !std::path::Path::new("/run/systemd/system").is_dir() {
+        return Ok(Vec::new());
+    }
     let units_out = Command::new("systemctl")
         .args([
             "list-units",

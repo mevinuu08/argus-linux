@@ -27,7 +27,9 @@ const MARK: f32 = 40.;
 
 /// The pages each link card leads to besides its own address, with their
 /// icons: what was there is reached in one step (`commands::project_page`).
-const WEBSITE_PAGES: [(&str, &str); 3] = [
+/// The website's downloads are for Windows.
+const WEBSITE_PAGES: &[(&str, &str)] = &[
+    #[cfg(windows)]
     ("download", "DownloadIcon"),
     ("guide", "GuideIcon"),
     ("changelog", "NotesIcon"),
@@ -497,7 +499,7 @@ impl Desktop {
                 widgets::shown_address(website).to_owned(),
                 p.accent,
                 || crate::app_command::AppCommand::OpenHomepage,
-                &WEBSITE_PAGES,
+                WEBSITE_PAGES,
                 cx,
             ))
             .child(self.project_link(

@@ -92,6 +92,11 @@ pub enum GpuUtilSource {
 }
 
 impl GpuUtilSource {
+    /// Whether `util` is a reading.
+    pub const fn known(self) -> bool {
+        !matches!(self, Self::Unavailable)
+    }
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Windows => "windows",

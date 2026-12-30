@@ -892,7 +892,7 @@ impl Desktop {
         let integrated = info.intel_integrated;
         let gb_pair = |used: f64, total: f64| format!("{} / {}", gb(used), gb(total));
         let source = gpu.util_source.as_str();
-        let known = source != "unavailable";
+        let known = gpu.util_source.known();
         let mut stats = vec![
             self.hinted(
                 "gpu-stat-util",

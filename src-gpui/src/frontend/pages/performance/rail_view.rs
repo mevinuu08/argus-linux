@@ -944,7 +944,11 @@ impl Desktop {
                 let Some(gpu) = hw.gpus.get(device.index) else {
                     return device.model.clone();
                 };
-                let mut parts = vec![format!("{}%", f64::from(gpu.util).round())];
+                let mut parts = vec![if gpu.util_source.known() {
+                    format!("{}%", f64::from(gpu.util).round())
+                } else {
+                    missing()
+                }];
                 if let Some(celsius) = gpu.temperature.map(f64::from) {
                     parts.push(format!("{} °C", celsius.round()));
                 }

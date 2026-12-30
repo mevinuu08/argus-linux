@@ -135,7 +135,7 @@ impl Desktop {
                 .unwrap_or_else(|| label("format.missing")),
             "gpu" => {
                 let gpus = &snapshot.hardware.gpus;
-                if gpus.is_empty() {
+                if !gpus.iter().any(|gpu| gpu.util_source.known()) {
                     String::new()
                 } else {
                     format!(

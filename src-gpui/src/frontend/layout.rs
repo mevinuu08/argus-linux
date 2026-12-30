@@ -1167,7 +1167,10 @@ impl Desktop {
                 d.child(controls)
                     .child(div().w(px(1.)).h(px(20.)).mx_1().bg(p.stroke))
             })
-            .child(self.window_picker_button(cx))
+            // Another program's windows are out of reach under Wayland.
+            .when(cfg!(windows), |bar| {
+                bar.child(self.window_picker_button(cx))
+            })
             .child(self.more_button(cx))
             .child(probe(0));
         let stretch = div()
@@ -1443,6 +1446,7 @@ impl Desktop {
             )
             .icon("LockIcon")
             .detail(label("shell.more.fileLockDetail")),
+            #[cfg(windows)]
             MenuItem::new(
                 label("shell.more.rules"),
                 FrontendAction::Dialog("rule".into(), json!({})),

@@ -678,12 +678,12 @@ impl Desktop {
                 color: p.gpu,
                 top: 100.,
                 scale: "100%".into(),
-                figure: if source == "unavailable" {
+                figure: if !gpu.util_source.known() {
                     "—".into()
                 } else {
                     format!("{}", f64::from(gpu.util).round())
                 },
-                unit: if source == "unavailable" {
+                unit: if !gpu.util_source.known() {
                     String::new()
                 } else {
                     "%".into()
