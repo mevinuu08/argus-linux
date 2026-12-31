@@ -811,14 +811,22 @@ impl Desktop {
                 unit
             };
             // The memory curve lies level, often behind its own figure, whose
-            // width is steady enough to begin the curve after it.
-            let curve_fade = if cfg!(windows) || id != "memory" {
-                CURVE_FADE
-            } else {
-                let text =
-                    self.vital_figure_width(&figure, figure_size, &unit, unit_size, window, cx);
-                curve_fade_after(f32::from(text), f32::from(content))
+            // width is steady enough to begin the curve after it. The rates of
+            // the disk and the network change all the time: their curves begin
+            // after the widest usual figure, so that they stay in place.
+            let widest = match id {
+                _ if cfg!(windows) => None,
+                "memory" => Some(figure.as_str()),
+                "disk" | "network" => Some("888.8"),
+                _ => None,
             };
+            let curve_fade = widest.map_or(CURVE_FADE, |figure| {
+                let text =
+                    self.vital_figure_width(figure, figure_size, &unit, unit_size, window, cx);
+                // In steps, for units that differ by a pixel or two.
+                let text = (f32::from(text) / 8.).ceil() * 8.;
+                curve_fade_after(text, f32::from(content))
+            });
             let readings = match readings {
                 Readings::Metrics(metrics, small) => {
                     // Smaller text before cut readings, as the card narrows.

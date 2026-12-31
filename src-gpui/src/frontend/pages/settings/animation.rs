@@ -180,7 +180,7 @@ impl Desktop {
             .get::<Option<String>>("motion.chartMode", None)
             .unwrap_or_else(|| {
                 if crate::platform::system_motion() {
-                    "fluid"
+                    crate::platform::CHART_MODE
                 } else {
                     "off"
                 }

@@ -217,7 +217,7 @@ impl Card {
         let mut stats = if self.driver == "nvidia" {
             self.read_nvidia()
         } else {
-            self.read_files()
+            self.read_files(busy)
         };
         stats.power = match (stats.board_power, stats.board_power_limit) {
             (Some(watts), Some(limit)) if limit > 1.0 => {
@@ -231,7 +231,7 @@ impl Card {
         stats
     }
 
-    fn read_files(&self) -> GpuStats {
+    fn read_files(&self, busy: bool) -> GpuStats {
         let file = |name: &str| read_u64(self.device.join(name));
         let sensors = hwmon(&self.device);
         let sensor = |name: &str| read_u64(sensors.as_ref()?.join(name));
@@ -241,7 +241,7 @@ impl Card {
                 .filter(|watts| (0.0..=2000.0).contains(watts))
         };
         let util = file("gpu_busy_percent").filter(|percent| *percent <= 100);
-        let (clock_mhz, clock_max_mhz) = self.clocks();
+        let (clock_mhz, clock_max_mhz) = self.clocks(busy);
         let board_power = watts("power1_average").or_else(|| watts("power1_input"));
         GpuStats {
             info: self.info.clone(),
@@ -271,15 +271,13 @@ impl Card {
     }
 
     /// Current and highest clock of the first engine group, MHz.
-    fn clocks(&self) -> (Option<f32>, Option<f32>) {
+    fn clocks(&self, busy: bool) -> (Option<f32>, Option<f32>) {
         let first = |paths: &[PathBuf]| paths.iter().find_map(read_u64).map(|mhz| mhz as f32);
         let drm = self.drm.as_deref().unwrap_or(&self.device);
         let xe = self.device.join("tile0/gt0/freq0");
-        let current = first(&[
-            drm.join("gt_act_freq_mhz"),
-            drm.join("gt_cur_freq_mhz"),
-            xe.join("act_freq"),
-        ]);
+        let actual = first(&[drm.join("gt_act_freq_mhz"), xe.join("act_freq")]);
+        let requested = || first(&[drm.join("gt_cur_freq_mhz"), xe.join("cur_freq")]);
+        let current = running_clock(actual, requested, busy);
         let highest = first(&[drm.join("gt_max_freq_mhz"), xe.join("max_freq")])
             .or_else(|| amd_highest(&read_trimmed(self.device.join("pp_dpm_sclk"))?));
         (current, highest)
@@ -352,6 +350,20 @@ impl Card {
 }
 
 /// The last step of `0: 200Mhz\n1: 2124Mhz *`.
+/// An Intel card rests between two pieces of work and reports 0 MHz then, which
+/// is what a reading mostly meets while programs use a small part of it. For a
+/// card in use, the clock it works at is the one the driver asked for.
+fn running_clock(
+    actual: Option<f32>,
+    requested: impl FnOnce() -> Option<f32>,
+    busy: bool,
+) -> Option<f32> {
+    match actual {
+        Some(mhz) if mhz > 0.0 || !busy => Some(mhz),
+        _ => requested().or(actual),
+    }
+}
+
 fn amd_highest(steps: &str) -> Option<f32> {
     let (_, clock) = steps.lines().last()?.split_once(':')?;
     let digits = clock.trim_start();
@@ -599,6 +611,16 @@ mod tests {
     fn highest_amd_clock_is_the_last_step() {
         assert_eq!(amd_highest("0: 200Mhz\n1: 2124Mhz *"), Some(2124.0));
         assert_eq!(amd_highest(""), None);
+    }
+
+    #[test]
+    fn a_card_in_use_does_not_show_its_rest_as_its_clock() {
+        assert_eq!(running_clock(Some(900.0), || None, true), Some(900.0));
+        assert_eq!(running_clock(Some(0.0), || Some(650.0), true), Some(650.0));
+        assert_eq!(running_clock(Some(0.0), || Some(650.0), false), Some(0.0));
+        assert_eq!(running_clock(Some(0.0), || None, true), Some(0.0));
+        assert_eq!(running_clock(None, || Some(650.0), false), Some(650.0));
+        assert_eq!(running_clock(None, || None, true), None);
     }
 
     #[test]

@@ -90,6 +90,11 @@ pub(crate) fn double_click_time() -> std::time::Duration {
     std::time::Duration::from_millis(400)
 }
 
+/// How the curves move unless the user chose otherwise (`motion.chartMode`).
+/// Every frame draws the whole window here, where Windows moves the curves'
+/// textures alone: a pixel at a time takes a fraction of the frames.
+pub(crate) const CHART_MODE: &str = "pixel";
+
 pub(crate) const KERNEL_SENSORS_SUPPORTED: bool = false;
 
 pub(crate) const INSTALLER_ARCH: &str = if cfg!(target_arch = "aarch64") {

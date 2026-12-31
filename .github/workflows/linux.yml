@@ -103,7 +103,9 @@ jobs:
     timeout-minutes: 90
     env:
       PROFILE: ${{ (inputs.release || startsWith(github.ref, 'refs/tags/')) && 'release' || 'quick' }}
-      ARGUS_LINUX_REVISION: "2"
+      ARGUS_LINUX_REVISION: "3"
+      # Shown in the app as v0.10.1+linux3.
+      ARGUS_BUILD_METADATA: linux3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

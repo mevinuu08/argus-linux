@@ -225,6 +225,8 @@ pub(crate) fn double_click_distance() -> (i32, i32) {
         )
     }
 }
+/// How the curves move unless the user chose otherwise (`motion.chartMode`).
+pub(crate) const CHART_MODE: &str = "fluid";
 pub(crate) const KERNEL_SENSORS_SUPPORTED: bool = argus_service::driver::SUPPORTED;
 pub(crate) const INSTALLER_ARCH: &str = if cfg!(target_arch = "aarch64") {
     "arm64"

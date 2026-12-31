@@ -775,15 +775,39 @@ impl ChartLayer {
         }
     }
 
-    /// Time until the earliest active non-frozen chart reaches its next pixel
-    /// step in `Mode::Pixel`, or `Duration::ZERO` when a step is already due.
+    /// Time until the earliest active non-frozen chart (off Windows, the one
+    /// that moves the fastest) reaches its next pixel step in `Mode::Pixel`,
+    /// or `Duration::ZERO` when a step is already due.
     fn next_pixel_delay(&self, clock: &motion::Clock, now_instant: Instant) -> Option<Duration> {
         let now = clock.end(now_instant);
         let ceiling = clock.end(now_instant + Duration::from_secs(3600));
         let placements = self.placements.borrow();
+        let active = self.active.borrow();
+        let step = |plot: &TimePlot| {
+            (plot.end - plot.start) / f64::from(plot.measured_width.get().max(1.))
+        };
+        // Off Windows every step draws the window: the chart that moves the
+        // fastest sets the pace, and the others take their steps with it.
+        let pace = if cfg!(windows) {
+            None
+        } else {
+            active
+                .iter()
+                .filter(|key| {
+                    self.pixel_ends.contains_key(key.as_str())
+                        && !self.frozen_groups.contains(chart_group(key))
+                })
+                .filter_map(|key| Some((key, step(&placements.get(key)?.plot.borrow()))))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(key, _)| key)
+        };
         let mut min_ms = f64::INFINITY;
-        for key in self.active.borrow().iter() {
+        for key in active.iter() {
             if self.frozen_groups.contains(chart_group(key)) {
+                continue;
+            }
+            let drawn = self.pixel_ends.get(key.as_str());
+            if drawn.is_some() && pace.is_some_and(|pace| pace != key) {
                 continue;
             }
             let Some(placement) = placements.get(key) else {
@@ -791,10 +815,10 @@ impl ChartLayer {
             };
             let plot = placement.plot.borrow();
             let current = plot_end(&plot, clock, now);
-            if self.pixel_ends.get(key.as_str()) != Some(&current) {
+            if drawn != Some(&current) {
                 return Some(Duration::ZERO);
             }
-            let step = (plot.end - plot.start) / f64::from(plot.measured_width.get().max(1.));
+            let step = step(&plot);
             if !step.is_finite() || step <= 0. {
                 return Some(Duration::ZERO);
             }
@@ -2138,11 +2162,12 @@ impl Desktop {
                 (self.prefs.get::<Option<bool>>("motion.charts", None) == Some(false))
                     .then(|| "off".into())
             });
-        self.charts.clock.borrow_mut().mode = motion::Mode::parse(
-            saved
-                .as_deref()
-                .unwrap_or(if system { "fluid" } else { "off" }),
-        );
+        self.charts.clock.borrow_mut().mode =
+            motion::Mode::parse(saved.as_deref().unwrap_or(if system {
+                crate::platform::CHART_MODE
+            } else {
+                "off"
+            }));
         if self.options.fixture.is_some() && !self.fixture_samples {
             self.charts.clock.borrow_mut().set_paused(true);
         }
