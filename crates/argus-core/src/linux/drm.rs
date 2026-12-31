@@ -62,6 +62,10 @@ struct Client {
     id: u64,
     engines: [Option<Busy>; ENGINES.len()],
     vram: Option<u64>,
+    /// System memory in use by the card, and the part of it other clients
+    /// have open too.
+    system: Option<u64>,
+    system_shared: u64,
 }
 
 fn bytes(value: &str) -> Option<u64> {
@@ -76,11 +80,38 @@ fn bytes(value: &str) -> Option<u64> {
     number.checked_mul(scale)
 }
 
+/// Whether a driver's memory region is the computer's own memory: `system0`
+/// (i915), `system` and `gtt` (xe), `gtt` (amdgpu), `memory` (most others).
+fn system_region(name: &str) -> bool {
+    name.starts_with("system") || matches!(name, "gtt" | "memory")
+}
+
+/// System memory a card uses for all its clients. What several have open,
+/// such as a window's picture that the desktop draws too, is in the figures
+/// of each: it counts once, as far as the client with the most of it tells.
+fn system_memory<'a>(clients: impl Iterator<Item = &'a Client>) -> HashMap<u64, u64> {
+    let mut cards: HashMap<u64, (u64, u64)> = HashMap::new();
+    for client in clients {
+        let Some(resident) = client.system else {
+            continue;
+        };
+        let shared = client.system_shared.min(resident);
+        let (own, common) = cards.entry(client.adapter).or_default();
+        *own += resident - shared;
+        *common = (*common).max(shared);
+    }
+    cards
+        .into_iter()
+        .map(|(card, (own, common))| (card, own + common))
+        .collect()
+}
+
 fn parse(text: &str) -> Option<Client> {
     let mut client = Client::default();
     let mut capacity = [1u32; ENGINES.len()];
     let mut resident = None;
     let mut allocated = None;
+    let mut system_allocated = None;
     for line in text.lines() {
         let Some((key, value)) = line
             .strip_prefix("drm-")
@@ -114,6 +145,16 @@ fn parse(text: &str) -> Option<Client> {
             resident = Some(resident.unwrap_or(0) + bytes(value)?);
         } else if key == "memory-vram" {
             allocated = bytes(value);
+        } else if let Some(region) = key.strip_prefix("resident-")
+            && system_region(region)
+        {
+            client.system = Some(client.system.unwrap_or(0) + bytes(value)?);
+        } else if let Some(region) = key.strip_prefix("shared-")
+            && system_region(region)
+        {
+            client.system_shared += bytes(value)?;
+        } else if key == "memory-gtt" {
+            system_allocated = bytes(value);
         }
     }
     if client.adapter == 0 {
@@ -125,6 +166,7 @@ fn parse(text: &str) -> Option<Client> {
         }
     }
     client.vram = resident.or(allocated);
+    client.system = client.system.or(system_allocated);
     Some(client)
 }
 
@@ -151,6 +193,7 @@ pub(super) struct Clients {
     read_at: Option<Instant>,
     round: u64,
     memory: bool,
+    system: HashMap<u64, u64>,
 }
 
 /// Descriptors of a process that are graphics devices.
@@ -174,6 +217,11 @@ impl Clients {
     /// Whether any driver reports how much of a card's memory a process has.
     pub(super) fn reports_memory(&self) -> bool {
         self.memory
+    }
+
+    /// System memory in use by each card, from the clients this user may see.
+    pub(super) fn system_memory(&self) -> &HashMap<u64, u64> {
+        &self.system
     }
 
     fn find(&mut self) {
@@ -234,12 +282,16 @@ impl Clients {
                     self.memory = true;
                     process.dedicated = Some(process.dedicated.unwrap_or(0) + vram);
                 }
+                if let Some(system) = client.system {
+                    process.shared = Some(process.shared.unwrap_or(0) + system);
+                }
                 if let (Some(before), Some(elapsed_ns)) = (self.previous.get(&key), elapsed_ns) {
                     add_engines(process, before, &client, elapsed_ns);
                 }
                 current.insert(key, client);
             }
         }
+        self.system = system_memory(current.values());
         self.previous = current;
         usage
     }
@@ -294,6 +346,28 @@ mod tests {
             (process.engines[0].node, process.engines[0].util),
             (0, 25.0)
         );
+    }
+
+    #[test]
+    fn system_memory_counts_what_clients_share_once() {
+        let intel = |id: u64, resident: u64, shared: u64| {
+            parse(&format!(
+                "drm-driver:\ti915\ndrm-client-id:\t{id}\ndrm-pdev:\t0000:00:02.0\n\
+                 drm-total-system0:\t900 MiB\ndrm-shared-system0:\t{shared} MiB\n\
+                 drm-active-system0:\t0\ndrm-resident-system0:\t{resident} MiB\n\
+                 drm-purgeable-system0:\t1 MiB\ndrm-resident-stolen-system0:\t0\n"
+            ))
+            .unwrap()
+        };
+        let clients = [intel(1, 300, 120), intel(2, 100, 80), intel(3, 10, 40)];
+        assert_eq!(clients[0].system, Some(300 << 20));
+        assert_eq!(clients[0].vram, None);
+        let card = adapter_id("0000:00:02.0").unwrap();
+        // 180 + 20 + 0 of their own, and the 120 the first has in common.
+        assert_eq!(system_memory(clients.iter())[&card], 320 << 20);
+        let amd = parse("drm-pdev:\t0000:03:00.0\ndrm-memory-gtt:\t64 KiB\n").unwrap();
+        assert_eq!(amd.system, Some(64 << 10));
+        assert!(system_memory([parse(AMD).unwrap()].iter()).is_empty());
     }
 
     #[test]

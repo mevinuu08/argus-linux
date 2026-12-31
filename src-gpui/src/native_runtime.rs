@@ -546,7 +546,7 @@ impl NativeWindow {
         }
         #[cfg(not(windows))]
         {
-            Ok(false)
+            Ok(!crate::shell::in_sight())
         }
     }
 

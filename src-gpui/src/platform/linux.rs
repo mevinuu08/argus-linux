@@ -9,6 +9,17 @@ pub(crate) mod file_picker;
 pub(crate) fn attach_window(host: &Host, _options: &Options, window: &mut Window, _cx: &mut App) {
     host.bind_window();
     crate::instance::answer(host);
+    host.app()
+        .sampler
+        .send(crate::sampler::Control::SetWindowProbe(Box::new(|| {
+            crate::shell::sampling_state(0)
+        })));
+    let owner = host.clone();
+    window
+        .observe_window_visibility(move |visibility, _, _| {
+            crate::shell::sight_changed(&owner, visibility.is_visible());
+        })
+        .detach();
     let host = host.clone();
     window
         .observe_window_appearance(move |window, _| {

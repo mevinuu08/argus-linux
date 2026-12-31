@@ -832,25 +832,38 @@ impl Desktop {
                 cx,
             )
         };
+        // Linux drivers tell only of the kinds of memory they manage.
+        let memories: Vec<_> = [
+            (
+                "gpu-memory-dedicated",
+                "dedicatedUsed",
+                "performance.gpu.dedicatedMemory",
+                info.dedicated_total,
+            ),
+            (
+                "gpu-memory-shared",
+                "sharedUsed",
+                "performance.gpu.sharedMemory",
+                info.shared_total,
+            ),
+        ]
+        .into_iter()
+        .filter(|&(.., total)| cfg!(windows) || total > 0)
+        .collect();
+        let has_memory = !memories.is_empty();
         let pair = div()
             .grid()
-            .grid_cols(2)
+            .grid_cols(memories.len().max(1) as u16)
             .gap(px(16.))
             .flex_grow(1. - share)
             .flex_shrink(1.)
             .flex_basis(px(0.))
-            .child(div().flex().flex_col().child(memory_chart(
-                "gpu-memory-dedicated",
-                "dedicatedUsed",
-                "performance.gpu.dedicatedMemory",
-                info.dedicated_total as f64,
-            )))
-            .child(div().flex().flex_col().child(memory_chart(
-                "gpu-memory-shared",
-                "sharedUsed",
-                "performance.gpu.sharedMemory",
-                info.shared_total as f64,
-            )));
+            .children(memories.into_iter().map(|(id, key, caption, total)| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .child(memory_chart(id, key, caption, total as f64))
+            }));
         let move_state = share_state.clone();
         let drop_state = share_state;
         out.push(
@@ -860,8 +873,7 @@ impl Desktop {
                 .flex()
                 .flex_col()
                 .child(grid)
-                .child(handle)
-                .child(pair)
+                .when(has_memory, |charts| charts.child(handle).child(pair))
                 .on_drag_move(
                     cx.listener(move |_, event: &DragMoveEvent<ShareDrag>, _, cx| {
                         let bounds = event.bounds;
@@ -1084,6 +1096,7 @@ impl Desktop {
                 info.driver_version.as_deref(),
                 "performance.gpu.driverVersion",
             ),
+            #[cfg(windows)]
             (info.driver_date.as_deref(), "performance.gpu.driverDate"),
         ] {
             rows.push((
@@ -1096,18 +1109,21 @@ impl Desktop {
                 ),
             ));
         }
-        let direct_x = info
-            .direct_x
-            .as_ref()
-            .map(|dx| {
-                tr!(
-                    "performance.gpu.directXValue",
-                    version = dx.version,
-                    level = dx.feature_level.as_str()
-                )
-            })
-            .unwrap_or_else(missing);
-        rows.push((label("performance.gpu.directXVersion"), plain(direct_x)));
+        #[cfg(windows)]
+        {
+            let direct_x = info
+                .direct_x
+                .as_ref()
+                .map(|dx| {
+                    tr!(
+                        "performance.gpu.directXValue",
+                        version = dx.version,
+                        level = dx.feature_level.as_str()
+                    )
+                })
+                .unwrap_or_else(missing);
+            rows.push((label("performance.gpu.directXVersion"), plain(direct_x)));
+        }
         if let Some(limit) = gpu.board_power_limit.map(f64::from).filter(|v| *v != 0.) {
             rows.push((
                 label("performance.gpu.powerLimit"),

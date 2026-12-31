@@ -6,13 +6,16 @@
 //! desktop, Wayland above all, so they are left out (their settings are not
 //! offered either) and the functions about them say that nothing shows.
 use crate::{
-    native_runtime::{Host, HostEvent, NativeWindow},
-    sampler::WindowState,
+    native_runtime::{Host, HostEvent, NativeWindow, RestoredInfo},
+    sampler::{Control, WindowState},
     settings::{Gap, Settings, TaskbarMonitor, TaskbarPlace, Theme, Thresholds, ValueFormat},
 };
 use std::{
     process::{Command, Stdio},
-    sync::atomic::{AtomicU8, Ordering},
+    sync::{
+        Mutex,
+        atomic::{AtomicU8, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -64,6 +67,48 @@ pub fn open_url(url: &str) -> Result<(), String> {
         .name("argus-open".into())
         .spawn(move || child.wait());
     Ok(())
+}
+
+// ---- In sight or not ----
+
+/// Since when nothing of the window is in sight: minimized, on another
+/// workspace, fully covered, or behind the lock screen.
+static OUT_OF_SIGHT: Mutex<Option<Instant>> = Mutex::new(None);
+
+pub(crate) fn in_sight() -> bool {
+    OUT_OF_SIGHT.lock().unwrap().is_none()
+}
+
+pub fn sampling_state(_hwnd: isize) -> WindowState {
+    if in_sight() {
+        WindowState::Shown
+    } else {
+        WindowState::Minimized
+    }
+}
+
+/// The window system says whether anything of the window is to be seen. Out of
+/// sight, Argus samples at the background interval; back, it does so at once.
+pub(crate) fn sight_changed(app: &Host, visible: bool) {
+    let away = {
+        let mut since = OUT_OF_SIGHT.lock().unwrap();
+        if since.is_none() == visible {
+            return;
+        }
+        std::mem::replace(&mut *since, (!visible).then(Instant::now))
+    };
+    let Some(away) = away else {
+        return;
+    };
+    app.app().sampler.send(Control::Refresh);
+    app.emit(HostEvent::Restored(RestoredInfo {
+        from: "minimized".into(),
+        away_ms: away.elapsed().as_millis() as u64,
+        // A window that was only covered is no return worth a notice.
+        background_interval_ms: None,
+        first_show: Some(false),
+        page_asked: false,
+    }));
 }
 
 // ---- Light or dark ----
@@ -148,9 +193,6 @@ pub fn notify_update(title: &str, body: &str) {
 
 // ---- Windows shell only ----
 
-pub fn sampling_state(_hwnd: isize) -> WindowState {
-    WindowState::Shown
-}
 pub fn window_title(_window: &gpui_kit::gpui::Window) -> String {
     argus_app::config::app_title()
 }

@@ -117,6 +117,12 @@ struct MemInfo {
     has_available: bool,
 }
 
+/// Memory the kernel manages, bytes.
+pub(super) fn memory_total() -> Option<u64> {
+    let total = parse_meminfo(&std::fs::read_to_string("/proc/meminfo").ok()?).total;
+    (total > 0).then_some(total)
+}
+
 fn parse_meminfo(text: &str) -> MemInfo {
     let mut m = MemInfo::default();
     for line in text.lines() {

@@ -5,6 +5,13 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(target_os = "linux")]
+use std::collections::HashMap;
+
+#[cfg(target_os = "linux")]
+use super::model::ProcessRow;
+#[cfg(target_os = "linux")]
+use crate::identity::{BirthTime, ProcessBirthMs};
 #[cfg(windows)]
 use windows::Win32::Foundation::{FILETIME, HANDLE};
 #[cfg(windows)]
@@ -1178,8 +1185,8 @@ impl ProcessTracker {
 /// A child is a later instance naming it as parent: a reused PID's earlier
 /// owner is no parent of later processes. A creation time of 0 is system
 /// startup; a negative one is unknown.
-#[cfg(windows)]
-pub(super) fn count_lineage(rows: &mut [ProcessRow], now: i64, uptime: u64) {
+#[cfg(any(windows, target_os = "linux"))]
+pub(crate) fn count_lineage(rows: &mut [ProcessRow], now: i64, uptime: u64) {
     // Only rows carrying the counters keep a count: for the details pane's
     // few, the lookup stays that small.
     let started: HashMap<u32, ProcessBirthMs> = rows

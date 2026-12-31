@@ -36,7 +36,7 @@ Argus refuses to end the desktop itself, as that would close all your windows.
 
 - Where Linux does not tell a number, Argus shows “—” and not a zero. Examples are the network use of each program and the disk use of other users' programs.
 - There is no tray icon, taskbar strip, desktop widget, global shortcut or window picker. Closing the window closes Argus.
-- Tested so far: automated X11 and GNOME Wayland sessions without a real screen, and clean installs on Ubuntu 24.04 and 26.04 for both processor types. Real laptops and real graphics cards have not been tested yet, so [reports](https://github.com/mevinuu08/argus-linux/issues) are very welcome.
+- Tested so far: one laptop with an Intel processor and graphics card (Ubuntu 26.04, GNOME), automated X11 and GNOME Wayland sessions, and clean installs on Ubuntu 24.04 and 26.04 for both processor types. AMD and NVIDIA graphics cards and other desktops have not been tested yet, so [reports](https://github.com/mevinuu08/argus-linux/issues) are very welcome.
 
 ## Build it yourself
 

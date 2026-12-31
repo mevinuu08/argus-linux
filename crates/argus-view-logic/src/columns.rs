@@ -406,6 +406,29 @@ impl ProcessColumn {
         if p.counters_pending {
             return None;
         }
+        // No such count on Linux: the zero is not a reading.
+        if cfg!(target_os = "linux")
+            && matches!(
+                self,
+                Self::PeakThreads
+                    | Self::ContextSwitchRate
+                    | Self::ContextSwitches
+                    | Self::PeakCommit
+                    | Self::PeakVirtualSize
+                    | Self::PagedPool
+                    | Self::NonPagedPool
+                    | Self::PageFaultRate
+                    | Self::HardFaultRate
+                    | Self::IoReadOps
+                    | Self::IoWriteOps
+                    | Self::IoOtherOps
+                    | Self::IoReadOpsTotal
+                    | Self::IoWriteOpsTotal
+                    | Self::IoOtherOpsTotal
+            )
+        {
+            return None;
+        }
         // Linux keeps all of these in one file, closed to other users.
         if cfg!(target_os = "linux")
             && p.disk_read.is_none()
@@ -1479,6 +1502,16 @@ mod tests {
         for column in [ProcessColumn::Gpu, ProcessColumn::Io, ProcessColumn::IoRead] {
             assert_eq!(column.process_metric(&row), Some(0.));
         }
+        row.extra = Some(Box::new(argus_core::ProcessExtra {
+            children: 2,
+            runtime: Some(5000),
+            ..Default::default()
+        }));
+        let metric = |column: ProcessColumn| column.process_metric(&row);
+        assert_eq!(metric(ProcessColumn::Children), Some(2.));
+        assert_eq!(metric(ProcessColumn::Runtime), Some(5000.));
+        assert_eq!(metric(ProcessColumn::PagedPool), None);
+        assert_eq!(metric(ProcessColumn::ContextSwitches), None);
     }
 
     #[test]

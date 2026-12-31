@@ -1357,7 +1357,26 @@ impl Desktop {
     ) -> Div {
         let p = self.nav.palette;
         // The card is the matte for the curve and the figures painted above it.
+        #[cfg(windows)]
         let chart = self.chart(id, &[(key, color)], maximum, px(36.), false, cx);
+        // A level curve is often as high as the figure: it fades in beside it.
+        #[cfg(not(windows))]
+        let chart = self.chart_view(
+            id,
+            &[charts::Line::new(key, color)],
+            maximum.map(charts::Scale::Fixed),
+            px(36.),
+            charts::Look {
+                overlay: Some(Rc::new(charts::Overlay {
+                    opacity: Rc::new(Cell::new(1.)),
+                    inset: Edges::default(),
+                    curve_fade: (0.58, 0.82),
+                    build: Box::new(|| div().into_any_element()),
+                })),
+                ..Default::default()
+            },
+            cx,
+        );
         div()
             .relative()
             .flex_1()

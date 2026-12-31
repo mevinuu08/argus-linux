@@ -80,6 +80,11 @@ pub trait GpuSource {
         None
     }
     fn memory_available(&self) -> [bool; 2];
+    /// Shared memory in use by each adapter, where only the processes'
+    /// counters tell and not the adapter's own.
+    fn shared_memory(&self) -> Option<&HashMap<u64, u64>> {
+        None
+    }
     fn unknown_adapters(&self) -> &HashSet<u64>;
     fn set_adapters(&mut self, adapters: GpuAdapters);
     fn is_stopped(&self) -> bool {
@@ -668,6 +673,19 @@ where
                 &mut processes,
                 &mut hardware,
             );
+        }
+        if let Some(shared) = self
+            .gpu_processes
+            .as_ref()
+            .and_then(GpuSource::shared_memory)
+        {
+            for gpu in &mut hardware.gpus {
+                if gpu.shared_used == 0
+                    && let Some(&used) = gpu.info.id.parse().ok().and_then(|id| shared.get(&id))
+                {
+                    gpu.shared_used = used;
+                }
+            }
         }
         self.follow_gpu_changes();
         #[cfg(windows)]

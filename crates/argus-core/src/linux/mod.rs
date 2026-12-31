@@ -76,6 +76,10 @@ impl GpuSource for LinuxGpuSource {
         ]
     }
 
+    fn shared_memory(&self) -> Option<&HashMap<u64, u64>> {
+        Some(self.clients.system_memory())
+    }
+
     fn unknown_adapters(&self) -> &HashSet<u64> {
         &self.unknown
     }

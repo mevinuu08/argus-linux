@@ -124,6 +124,20 @@ fn counts_by_process(driver: &str) -> bool {
     )
 }
 
+/// How much of the computer's memory a card without an own figure may use:
+/// what the kernel's graphics memory manager allows `xe`, all of it for the
+/// others.
+fn system_limit(driver: &str) -> Option<u64> {
+    if !counts_by_process(driver) {
+        return None;
+    }
+    let limit = (driver == "xe")
+        .then(|| read_u64("/sys/module/ttm/parameters/pages_limit"))
+        .flatten()
+        .map(|pages| pages.saturating_mul(super::page_size_bytes()));
+    limit.or_else(super::system::memory_total)
+}
+
 impl Card {
     fn new(address: Option<String>, device: PathBuf, drm: Option<PathBuf>) -> Option<Self> {
         let driver = fs::read_link(device.join("driver"))
@@ -153,7 +167,9 @@ impl Card {
             name,
             reported_name: None,
             dedicated_total: read_u64(device.join("mem_info_vram_total")).unwrap_or(0),
-            shared_total: read_u64(device.join("mem_info_gtt_total")).unwrap_or(0),
+            shared_total: read_u64(device.join("mem_info_gtt_total"))
+                .or_else(|| system_limit(&driver))
+                .unwrap_or(0),
             engines: engines.iter().map(|&at| ENGINES[at].to_owned()).collect(),
             temperature_max: hwmon(&device)
                 .and_then(|dir| read_u64(dir.join("temp1_crit")))

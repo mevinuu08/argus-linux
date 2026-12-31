@@ -278,6 +278,13 @@ const FILL: f32 = 0.2;
 /// The scale's label, in the headroom above its line.
 const LABEL_TOP: f32 = 3.;
 
+/// Where a curve appears that keeps clear of `text` at the start of a card
+/// with `content` between its paddings of 16 px, as `CURVE_FADE`.
+fn curve_fade_after(text: f32, content: f32) -> (f32, f32) {
+    let start = ((16. + text + 4.) / (content + 32.).max(1.)).clamp(CURVE_FADE.0, 0.75);
+    (start, (start + 0.2).max(CURVE_FADE.1))
+}
+
 /// A vitals card before layout: id, device to open, series, colour, scale top
 /// and its label, figure and unit, readings and the figure's tooltip.
 struct Card {
@@ -803,6 +810,15 @@ impl Desktop {
             } else {
                 unit
             };
+            // The memory curve lies level, often behind its own figure, whose
+            // width is steady enough to begin the curve after it.
+            let curve_fade = if cfg!(windows) || id != "memory" {
+                CURVE_FADE
+            } else {
+                let text =
+                    self.vital_figure_width(&figure, figure_size, &unit, unit_size, window, cx);
+                curve_fade_after(f32::from(text), f32::from(content))
+            };
             let readings = match readings {
                 Readings::Metrics(metrics, small) => {
                     // Smaller text before cut readings, as the card narrows.
@@ -845,7 +861,7 @@ impl Desktop {
                     bottom: px(BASELINE),
                     ..Edges::default()
                 },
-                curve_fade: CURVE_FADE,
+                curve_fade,
                 build: Box::new({
                     let face = face.clone();
                     move || physical(face.body(None)).into_any_element()
@@ -968,8 +984,16 @@ impl Desktop {
 
 #[cfg(test)]
 mod band_tests {
-    use super::{BandMode, band_transition};
+    use super::{BandMode, CURVE_FADE, band_transition, curve_fade_after};
     use gpui_kit::px;
+
+    #[test]
+    fn a_curve_begins_after_the_text_and_never_vanishes() {
+        assert_eq!(curve_fade_after(0., 180.), CURVE_FADE);
+        let (start, full) = curve_fade_after(120., 180.);
+        assert!(start * 212. >= 136. && full > start && full < 1.);
+        assert!(curve_fade_after(400., 180.).0 <= 0.75);
+    }
 
     #[test]
     fn the_overview_reserves_a_process_row_including_its_group_headings() {

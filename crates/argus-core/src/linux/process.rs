@@ -236,6 +236,8 @@ struct Known {
     io_readable: bool,
     first_seen: Instant,
     ticks: u64,
+    /// The part of `ticks` spent in the kernel.
+    kernel_ticks: u64,
     io: Option<ProcIo>,
     peak: u64,
     seen: u64,
@@ -247,6 +249,8 @@ pub struct LinuxProcessSource {
     boot_time_secs: u64,
     current_uid: u32,
     show_users: bool,
+    /// The rows that carry `ProcessExtra`.
+    extra: crate::ExtraCounters,
     users: HashMap<u32, Option<Arc<str>>>,
     meta: Arc<MetaStore>,
     last_started: Option<Instant>,
@@ -269,6 +273,7 @@ impl LinuxProcessSource {
             // SAFETY: `geteuid` has no preconditions and cannot fail.
             current_uid: unsafe { libc::geteuid() },
             show_users: false,
+            extra: crate::ExtraCounters::Off,
             users: HashMap::new(),
             meta,
             last_started: None,
@@ -329,6 +334,7 @@ impl LinuxProcessSource {
             io_readable: !kernel,
             first_seen: now,
             ticks: 0,
+            kernel_ticks: 0,
             io: None,
             peak: 0,
             seen: 0,
@@ -347,7 +353,9 @@ impl ProcessSource for LinuxProcessSource {
         self.last_started
     }
 
-    fn set_extra_counters(&mut self, _rows: crate::ExtraCounters) {}
+    fn set_extra_counters(&mut self, rows: crate::ExtraCounters) {
+        self.extra = rows;
+    }
 
     fn sample(
         &mut self,
@@ -399,6 +407,7 @@ impl ProcessSource for LinuxProcessSource {
                 Some(old) => Known {
                     first_seen: old.first_seen,
                     ticks: old.ticks,
+                    kernel_ticks: old.kernel_ticks,
                     io: old.io,
                     peak: old.peak,
                     ..self.describe(pid, &stat, now)
@@ -454,7 +463,23 @@ impl ProcessSource for LinuxProcessSource {
 
             let working_set = pages.resident.saturating_mul(self.page_size);
             known.peak = known.peak.max(working_set);
+            let extra = self.extra.covers(pid).then(|| {
+                // The kernel's part of the interval, or of the whole life.
+                let (used, in_kernel) = match ticks.saturating_sub(known.ticks) {
+                    0 => (ticks, stat.stime),
+                    used => (used, stat.stime.saturating_sub(known.kernel_ticks)),
+                };
+                let share = (in_kernel as f32 / used.max(1) as f32).clamp(0.0, 1.0);
+                Box::new(crate::ProcessExtra {
+                    cpu_kernel: cpu * share,
+                    cpu_user: cpu - cpu * share,
+                    shared_ws: pages.shared.saturating_mul(self.page_size),
+                    hard_faults: stat.majflt.min(u64::from(u32::MAX)) as u32,
+                    ..Default::default()
+                })
+            });
             known.ticks = ticks;
+            known.kernel_ticks = stat.stime;
             known.io = io;
             known.seen = round;
             if known.file_meta.is_none() && !known.lookup_key.is_empty() {
@@ -520,9 +545,17 @@ impl ProcessSource for LinuxProcessSource {
                 } else {
                     known.launcher.then_some(true)
                 },
+                extra,
                 ..ProcessRow::default()
             });
             self.known.insert(pid, known);
+        }
+        if self.extra != crate::ExtraCounters::Off {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |since| since.as_millis() as i64);
+            let uptime = now.saturating_sub(self.boot_time_secs as i64 * 1000).max(0);
+            crate::process::count_lineage(&mut rows, now, uptime as u64);
         }
         self.reader = reader;
         self.known.retain(|_, known| known.seen == round);
@@ -581,6 +614,32 @@ mod tests {
     fn refuses_a_line_that_ends_early() {
         assert_eq!(parse_proc_stat("12 (sh) S 1 12 12"), None);
         assert_eq!(parse_proc_stat(""), None);
+    }
+
+    #[test]
+    fn asked_for_rows_tell_their_age_and_children() {
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        let own = std::process::id();
+        let mut source = LinuxProcessSource::new();
+        source.set_extra_counters(crate::ExtraCounters::processes(vec![own]));
+        let rows = source.sample(1, None);
+        let extra = |pid: u32| {
+            rows.iter()
+                .find(|row| row.pid == pid)
+                .unwrap()
+                .extra
+                .clone()
+        };
+        let mine = extra(own).unwrap();
+        assert!(mine.children >= 1);
+        assert!(mine.runtime.is_some_and(|age| age < 86_400_000));
+        assert!(mine.shared_ws > 0);
+        assert!(extra(child.id()).is_none());
+        child.kill().unwrap();
+        child.wait().unwrap();
     }
 
     #[test]
