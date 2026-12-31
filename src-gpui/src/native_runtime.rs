@@ -589,6 +589,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "paths of Windows")]
     fn only_test_identities_follow_the_test_data_root() {
         let test = Paths {
             id: "dev.argus.taskmanager.test.shots".into(),

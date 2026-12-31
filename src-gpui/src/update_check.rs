@@ -180,6 +180,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "releases of Windows and macOS")]
     fn releases_pass_with_both_signatures_once_keys_are_listed() {
         let pq = pq_key();
         let signature = pq

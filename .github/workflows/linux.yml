@@ -80,6 +80,8 @@ jobs:
           rustup toolchain install "$toolchain" --profile minimal --component clippy --no-self-update
           rustup default "$toolchain"
           cargo clippy --locked --message-format short -p argus
+      - name: Tests
+        run: cargo test --locked --no-fail-fast --lib -p argus
 
   # One build for the .deb and the AppImage, on the oldest Ubuntu it is to run
   # on. `quick` leaves out what makes a release build slow.

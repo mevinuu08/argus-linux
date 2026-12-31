@@ -633,6 +633,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "fixtures of Windows")]
     fn every_entry_a_step_file_or_a_fixture_gives_is_taken() {
         let probe = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/window-probe");
         let files = |folder: &str| {

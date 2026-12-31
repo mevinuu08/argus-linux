@@ -2574,6 +2574,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "memory priority exists on Windows only")]
     fn priority_pages_keep_each_action_and_the_entire_selection() {
         use super::Desktop;
         use argus_core::{

@@ -43,6 +43,11 @@ pub(super) struct ProgramWatch {
     prune_retry_at: Option<Instant>,
 }
 
+/// Linux keeps the I/O of other users' processes to administrators.
+fn counts_io(row: &crate::ProcessRow) -> bool {
+    !cfg!(target_os = "linux") || row.disk_read.is_some()
+}
+
 impl ProgramWatch {
     pub(super) fn instance_memory(&self) -> crate::diagnostics::memory::Estimate {
         use crate::diagnostics::memory::Estimate;
@@ -326,7 +331,14 @@ impl ProgramWatch {
                 let BirthTime::Verified(birth) = row.create_time.birth() else {
                     continue;
                 };
-                if !row.name.eq_ignore_ascii_case(basename) || !self.seen.insert(key) {
+                // On Linux many programs are scripts of one interpreter, whose
+                // file is the same: there the name tells them apart.
+                let candidate = if cfg!(target_os = "linux") {
+                    *row.name == *self.store.meta.name
+                } else {
+                    row.name.eq_ignore_ascii_case(basename)
+                };
+                if !candidate || !self.seen.insert(key) {
                     continue;
                 }
                 let Ok(instance) = Instance::open(row.pid, birth) else {
@@ -411,12 +423,12 @@ impl ProgramWatch {
                         gpu_memory: p.gpu_dedicated,
                         disk_read: p.disk_read,
                         disk_write: p.disk_write,
-                        io_read: Some(p.io_read),
-                        io_write: Some(p.io_write),
+                        io_read: counts_io(p).then_some(p.io_read),
+                        io_write: counts_io(p).then_some(p.io_write),
                         net_received: net_enabled.then_some(p.net_received),
                         net_sent: net_enabled.then_some(p.net_sent),
                         threads: Some(p.threads),
-                        handles: Some(p.handles),
+                        handles: (!cfg!(target_os = "linux") || p.handles > 0).then_some(p.handles),
                         state: WatchState::Recording,
                     },
                     None => WatchPoint::marker(snapshot.timestamp, WatchState::Gap),
@@ -1000,5 +1012,77 @@ mod tests {
             std::fs::remove_dir(dir.join(folder)).unwrap();
         }
         std::fs::remove_dir(dir).unwrap();
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_tests {
+    use super::*;
+    use crate::{ProcessRow, linux};
+    use std::process::{Child, Command, Stdio};
+
+    fn row(child: &Child, name: &str) -> ProcessRow {
+        let (_, ticks, _) = linux::actions::read_proc_stat_fields(child.id()).unwrap();
+        ProcessRow {
+            pid: child.id(),
+            name: name.into(),
+            create_time: linux::birth_ms(linux::read_boot_time_secs().unwrap(), ticks),
+            ..Default::default()
+        }
+    }
+
+    fn end(mut child: Child) {
+        child.kill().unwrap();
+        child.wait().unwrap();
+    }
+
+    #[test]
+    fn a_program_is_followed_through_its_launches_and_told_from_its_namesakes() {
+        let dir = std::env::temp_dir().join(format!("argus-watch-linux-{}", std::process::id()));
+        for name in ["one", "two"] {
+            std::fs::create_dir_all(dir.join(name)).unwrap();
+            std::fs::copy("/bin/sleep", dir.join(name).join("sleep")).unwrap();
+        }
+        let start = |name: &str| {
+            Command::new(dir.join(name).join("sleep"))
+                .arg("60")
+                .stdin(Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let mut at = super::super::now_ms();
+        let mut snapshot = |rows: Vec<ProcessRow>| {
+            at += 1000;
+            let mut snapshot = Snapshot::default();
+            snapshot.timestamp = at;
+            snapshot.processes = rows.into();
+            snapshot
+        };
+
+        let first = start("one");
+        let first_row = row(&first, "sleep");
+        let BirthTime::Verified(birth) = first_row.create_time.birth() else {
+            panic!("no start time");
+        };
+        let later = UnixBirthMs::new(birth.get() + 60_000).unwrap();
+        assert!(ProgramWatch::start(&dir, first.id(), later, "sleep".into()).is_err());
+        let mut watch = ProgramWatch::start(&dir, first.id(), birth, "sleep".into()).unwrap();
+        watch.record(&snapshot(vec![first_row])).unwrap();
+        assert_eq!(watch.view().live_runs, 1);
+
+        end(first);
+        let again = start("one");
+        let other = start("two");
+        let rows = vec![row(&again, "sleep"), row(&other, "sleep")];
+        watch.record(&snapshot(rows)).unwrap();
+        let view = watch.view();
+        assert_eq!((view.live_runs, view.total_runs), (1, 2));
+        assert!(view.runs.iter().any(|run| run.pid == again.id()));
+        assert!(view.runs.iter().all(|run| run.pid != other.id()));
+
+        end(again);
+        end(other);
+        drop(watch);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

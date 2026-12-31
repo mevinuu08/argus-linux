@@ -61,6 +61,38 @@ pub(crate) fn verify_pid_instance(
     }
 }
 
+/// A descriptor of the process the caller saw, never of a later one with the
+/// same number.
+pub(crate) fn hold(pid: u32, create_time: ProcessBirthMs) -> Result<OwnedFd, ActionError> {
+    // SAFETY: `pidfd_open` takes plain integers.
+    let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid as libc::pid_t, 0u32) };
+    if fd < 0 {
+        return Err(map_errno(io::Error::last_os_error()));
+    }
+    // SAFETY: the call returned a new descriptor that nothing else owns.
+    let fd = unsafe { OwnedFd::from_raw_fd(fd as RawFd) };
+    // Checked after the descriptor was opened: from here on the number and
+    // the descriptor are the same process.
+    verify_pid_instance(pid, create_time)?;
+    Ok(fd)
+}
+
+/// Whether the process of a descriptor has ended, even if its parent has not
+/// collected it yet. It takes no right over the process.
+pub(crate) fn has_ended(process: &OwnedFd) -> Option<bool> {
+    let mut poll = libc::pollfd {
+        fd: process.as_raw_fd(),
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    // SAFETY: one valid entry, and no waiting.
+    match unsafe { libc::poll(&mut poll, 1, 0) } {
+        0 => Some(false),
+        1 if poll.revents & libc::POLLIN != 0 => Some(true),
+        _ => None,
+    }
+}
+
 /// A process held by descriptor: signals sent through it reach that process or
 /// none, even if its number is given to another one meanwhile.
 struct Held {
@@ -73,16 +105,7 @@ impl Held {
         if pid <= 1 || pid == std::process::id() {
             return Err(ActionError::Refused);
         }
-        // SAFETY: `pidfd_open` takes plain integers.
-        let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid as libc::pid_t, 0u32) };
-        if fd < 0 {
-            return Err(map_errno(io::Error::last_os_error()));
-        }
-        // SAFETY: the call returned a new descriptor that nothing else owns.
-        let fd = unsafe { OwnedFd::from_raw_fd(fd as RawFd) };
-        // Checked after the descriptor was opened: from here on the number and
-        // the descriptor are the same process.
-        verify_pid_instance(pid, create_time)?;
+        let fd = hold(pid, create_time)?;
         // Ending or pausing it would take every open window along.
         if process_holds_session(pid) {
             return Err(ActionError::Critical);

@@ -660,7 +660,12 @@ mod tests {
             "{state:?}"
         );
         assert!(other.join("program-watch.v2.bin").is_file());
-        assert_eq!(std::fs::read_dir(&default).unwrap().count(), 1);
+        // The folder's mark is left. Off Windows its empty lock file stays too.
+        let left = std::fs::read_dir(&default)
+            .unwrap()
+            .flatten()
+            .filter(|f| cfg!(windows) || f.file_name() != ".argus-history-maintenance.lock");
+        assert_eq!(left.count(), 1);
         let range = ask(AppCommand::HistoryRange).into_value();
         let frame = ask(AppCommand::HistoryFrame {
             ts: range[1].as_i64().unwrap(),
@@ -731,6 +736,7 @@ mod tests {
     /// A deletion that fails comes back with its cause, which the log keeps
     /// too, with the stage that failed but not the entry's name.
     #[test]
+    #[cfg_attr(target_os = "linux", ignore = "the Windows registry")]
     fn a_failed_deletion_is_logged_with_its_cause() {
         argus_core::diagnostics::capture_helper_failures();
         let name = format!("Argus missing entry {}", std::process::id());

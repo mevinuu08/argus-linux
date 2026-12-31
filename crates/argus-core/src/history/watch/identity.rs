@@ -45,7 +45,13 @@ pub(super) struct Instance {
     handle: OwnedHandle,
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub(super) struct Instance {
+    pid: u32,
+    process: std::os::fd::OwnedFd,
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub(super) struct Instance;
 
 #[cfg(windows)]
@@ -89,7 +95,23 @@ impl Instance {
         Ok(Self { handle })
     }
 
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    pub(super) fn open(pid: u32, created: UnixBirthMs) -> Result<Self, WatchError> {
+        use crate::{actions::ActionError, linux::actions};
+        if pid == 0 {
+            return Err(WatchError::Identity);
+        }
+        let process = actions::hold(pid, created.into()).map_err(|error| match error {
+            ActionError::AccessDenied => WatchError::Access,
+            _ => WatchError::Identity,
+        })?;
+        match actions::has_ended(&process) {
+            Some(false) => Ok(Self { pid, process }),
+            _ => Err(WatchError::Identity),
+        }
+    }
+
+    #[cfg(not(any(windows, target_os = "linux")))]
     pub(super) fn open(_pid: u32, _created: UnixBirthMs) -> Result<Self, WatchError> {
         Err(WatchError::UnsupportedPlatform)
     }
@@ -115,7 +137,30 @@ impl Instance {
         Ok(identity)
     }
 
-    #[cfg(not(windows))]
+    /// The file of the program. Linux tells it of the user's own processes only.
+    #[cfg(target_os = "linux")]
+    pub(super) fn program(&self) -> Result<ProgramIdentity, WatchError> {
+        let path = std::fs::read_link(format!("/proc/{}/exe", self.pid)).map_err(|error| {
+            match error.kind() {
+                std::io::ErrorKind::PermissionDenied => WatchError::Access,
+                _ => WatchError::Identity,
+            }
+        })?;
+        let path = path.to_str().ok_or(WatchError::Identity)?;
+        // An update replaces the file under a program that still runs.
+        let path = path.strip_suffix(" (deleted)").unwrap_or(path).to_owned();
+        let identity = ProgramIdentity {
+            native_path: path.clone(),
+            display_path: path,
+        };
+        // While it runs, its number is not given to another process.
+        if !identity.valid() || self.has_exited() != Some(false) {
+            return Err(WatchError::Identity);
+        }
+        Ok(identity)
+    }
+
+    #[cfg(not(any(windows, target_os = "linux")))]
     pub(super) fn program(&self) -> Result<ProgramIdentity, WatchError> {
         Err(WatchError::UnsupportedPlatform)
     }
@@ -129,7 +174,12 @@ impl Instance {
         }
     }
 
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    pub(super) fn has_exited(&self) -> Option<bool> {
+        crate::linux::actions::has_ended(&self.process)
+    }
+
+    #[cfg(not(any(windows, target_os = "linux")))]
     pub(super) fn has_exited(&self) -> Option<bool> {
         None
     }
