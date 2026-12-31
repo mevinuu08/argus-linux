@@ -6,7 +6,7 @@
 //! desktop, Wayland above all, so they are left out (their settings are not
 //! offered either) and the functions about them say that nothing shows.
 use crate::{
-    native_runtime::{Host, HostEvent, NativeWindow, RestoredInfo},
+    native_runtime::{Host, HostEvent, NativeWindow, OUT_OF_SIGHT, RestoredInfo},
     sampler::{Control, WindowState},
     settings::{Gap, Settings, TaskbarMonitor, TaskbarPlace, Theme, Thresholds, ValueFormat},
 };
@@ -71,19 +71,14 @@ pub fn open_url(url: &str) -> Result<(), String> {
 
 // ---- In sight or not ----
 
-/// Since when nothing of the window is in sight: minimized, on another
-/// workspace, fully covered, or behind the lock screen.
-static OUT_OF_SIGHT: Mutex<Option<Instant>> = Mutex::new(None);
-
-pub(crate) fn in_sight() -> bool {
-    OUT_OF_SIGHT.lock().unwrap().is_none()
-}
+/// Since when the window is out of sight.
+static AWAY_SINCE: Mutex<Option<Instant>> = Mutex::new(None);
 
 pub fn sampling_state(_hwnd: isize) -> WindowState {
-    if in_sight() {
-        WindowState::Shown
-    } else {
+    if OUT_OF_SIGHT.load(Ordering::Relaxed) {
         WindowState::Minimized
+    } else {
+        WindowState::Shown
     }
 }
 
@@ -91,10 +86,11 @@ pub fn sampling_state(_hwnd: isize) -> WindowState {
 /// sight, Argus samples at the background interval; back, it does so at once.
 pub(crate) fn sight_changed(app: &Host, visible: bool) {
     let away = {
-        let mut since = OUT_OF_SIGHT.lock().unwrap();
+        let mut since = AWAY_SINCE.lock().unwrap();
         if since.is_none() == visible {
             return;
         }
+        OUT_OF_SIGHT.store(!visible, Ordering::Relaxed);
         std::mem::replace(&mut *since, (!visible).then(Instant::now))
     };
     let Some(away) = away else {

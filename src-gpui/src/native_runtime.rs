@@ -18,6 +18,12 @@ pub use url::Url;
 #[cfg(windows)]
 use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
 
+/// Nothing of the window is in sight: minimized, on another workspace, fully
+/// covered, or behind the lock screen. The shell keeps it up to date.
+#[cfg(not(windows))]
+pub(crate) static OUT_OF_SIGHT: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
 pub type Result<T> = anyhow::Result<T>;
 pub use argus_app::channel::Channel;
 pub struct Config {
@@ -546,7 +552,7 @@ impl NativeWindow {
         }
         #[cfg(not(windows))]
         {
-            Ok(!crate::shell::in_sight())
+            Ok(OUT_OF_SIGHT.load(Ordering::Relaxed))
         }
     }
 
